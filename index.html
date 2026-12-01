@@ -256,6 +256,10 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
 .roast{padding:12px 14px;margin:0 18px 14px;border-radius:12px;background:linear-gradient(160deg,rgba(212,175,55,.1),rgba(7,17,12,.3));border:1px solid rgba(212,175,55,.25);font-size:13px;color:var(--cream);line-height:1.45}
 .roast b{color:var(--gold2)}
 .potnote{text-align:center;font-size:12px;color:var(--gold2);background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.2);border-radius:10px;padding:9px;margin:10px 0}
+#xptoast{position:fixed;left:50%;top:76px;z-index:58;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1206;font-family:'Playfair Display',serif;font-weight:800;padding:10px 20px;border-radius:30px;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;font-size:15px;white-space:nowrap}
+#xptoast.show{animation:xptoastin 1.4s ease forwards}
+#xptoast.minus{background:linear-gradient(180deg,#e0a3a3,#9c5555);color:#fff}
+@keyframes xptoastin{0%{opacity:0;transform:translateX(-50%) translateY(-18px) scale(.8)}15%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}80%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-14px) scale(.95)}}
 .mergrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .merbtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 6px;border-radius:12px;border:1px solid rgba(212,175,55,.25);background:rgba(212,175,55,.05);color:var(--cream);font-size:22px;cursor:pointer}
 .merbtn span{font-size:11px;font-weight:600}
@@ -538,6 +542,7 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
   </div>
 </div>
 
+<div id="xptoast"></div>
 <div class="banner" id="banner"><div><div class="lu">LEVEL UP</div><div class="lvn" id="bannerlv"></div></div></div>
 
 <div class="tabbar" id="tabbar">
@@ -633,6 +638,7 @@ function celebrate(p,newL,flame){
   bannerlv.textContent = flame ? (p.name+' tenner fakkelen 🔥') : (p.name+' → Level '+newL);
   banner.classList.remove('show'); void banner.offsetWidth; banner.classList.add('show');
 }
+function showXpToast(name,amount){ var t=document.getElementById('xptoast'); if(!t)return; var plus=amount>=0; t.className=''; void t.offsetWidth; t.textContent=(plus?'+':'−')+Math.abs(amount)+' XP · '+name; if(!plus)t.classList.add('minus'); t.classList.add('show'); if(navigator.vibrate)navigator.vibrate(plus?35:[20,30,20]); }
 function applyXp(pid,delta){
   var p=players.find(function(x){return x.id===pid;}); if(!p||!sb)return;
   var oldL=levelFromXp(Number(p.xp));
@@ -642,6 +648,7 @@ function applyXp(pid,delta){
   sb.from('players').update({xp:nx,lvl:nl,up:up,updated_at:new Date().toISOString()}).eq('id',pid).then(function(){},function(){});
   p.xp=nx; p.lvl=nl; if(up&&p.imgUp){p._up=true;p.img=p.imgUp;p.op=p.opUp;}
   syncCard(p); renderOOM(); refreshCrew();
+  if(delta) showXpToast(p.name, delta);
   if(nl>oldL) celebrate(p,nl, up&&!wasUp);
 }
 function renderOOM(){
@@ -911,7 +918,7 @@ document.getElementById('rSave').addEventListener('click',function(){
   }
   roundSheet.classList.add('hide');
 });
-function loadRounds(){ if(!sb)return; sb.from('rounds').select('*').then(function(res){ if(res&&res.data){ roundData=res.data; renderRounds(); } }); }
+function loadRounds(){ if(!sb)return; sb.from('rounds').select('*').then(function(res){ if(res&&res.data){ roundData=res.data; renderRounds(); if(typeof renderPred==='function')renderPred(); } }); }
 function renderRounds(){
   var rows=roundData.slice().sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);});
   if(!rows.length){ roundList.innerHTML='<div class="emptym">Ingen runder logget enda. Legg til den første! ⛳</div>'; return; }
@@ -1042,16 +1049,20 @@ if(sb){ loadDoc(); sb.channel('doc-rt').on('postgres_changes',{event:'*',schema:
 /* ===== Prediksjoner ===== */
 var predListEl=document.getElementById('predList'), predData=[];
 function loadPred(){ if(!sb)return; sb.from('predictions').select('*').then(function(res){ if(res&&res.data){predData=res.data; renderPred();} }); }
-function renderPred(){ var rows=predData.slice().sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);});
-  predListEl.innerHTML = rows.length? rows.map(function(p){
-    var picks=p.picks||{}; var myPick=ME?picks[ME]:null;
-    var chips=players.map(function(pl){ var cnt=Object.keys(picks).filter(function(k){return picks[k]===pl.id;}).length; var sel=myPick===pl.id; return '<button class="predchip'+(sel?' sel':'')+(p.resolved?' lock':'')+'" data-pid="'+pl.id+'" data-id="'+esc(p.id)+'">'+esc(pl.name)+(cnt?' ·'+cnt:'')+'</button>'; }).join('');
-    var ans = p.resolved? '<div class="msub">✅ Fasit: <b style="color:var(--gold2)">'+esc(nameOf(p.answer))+'</b> (riktige fikk +15 XP)</div>' : (p.created_by===ME? '<div class="predfasit"><span class="msub">Sett fasit:</span>'+players.map(function(pl){return '<button class="predans" data-ans="'+pl.id+'" data-id="'+esc(p.id)+'">'+esc(pl.name)+'</button>';}).join('')+'</div>':'');
-    return '<div class="rcard"><div class="rsum"><b>'+esc(p.text)+'</b></div><div class="predchips">'+chips+'</div>'+ans+'</div>';
-  }).join('') : '<div class="emptym">Ingen prediksjoner enda. Lag den første! 🔮</div>';
+function tripStarted(){ return (roundData||[]).some(function(r){return r.type==='prestasjon'||r.type==='bigcaddy';}); }
+function renderPred(){ if(!predListEl)return; var locked=tripStarted(); var rows=predData.slice().sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);});
+  var banner = locked? '<div class="potnote">🔒 Prediksjonene er låst – turen har startet</div>' : '<div class="msub" style="text-align:center;margin-bottom:10px">Tipp før første runde spilles! 🔮</div>';
+  predListEl.innerHTML = banner + (rows.length? rows.map(function(p){
+    var picks=p.picks||{}; var myPick=ME?picks[ME]:null; var lockChip=(locked||p.resolved);
+    var chips=players.map(function(pl){ var cnt=Object.keys(picks).filter(function(k){return picks[k]===pl.id;}).length; var sel=myPick===pl.id; return '<button class="predchip'+(sel?' sel':'')+(lockChip?' lock':'')+'" data-pid="'+pl.id+'" data-id="'+esc(p.id)+'">'+esc(pl.name)+(cnt?' ·'+cnt:'')+'</button>'; }).join('');
+    var ans = p.resolved? '<div class="msub">✅ Fasit: <b style="color:var(--gold2)">'+esc(nameOf(p.answer))+'</b> (riktige fikk +15 XP)</div>' : (ME? '<div class="predfasit"><span class="msub">Sett fasit:</span>'+players.map(function(pl){return '<button class="predans" data-ans="'+pl.id+'" data-id="'+esc(p.id)+'">'+esc(pl.name)+'</button>';}).join('')+'</div>':'');
+    var del = ME? '<button class="clx" data-del="'+esc(p.id)+'" style="margin-top:6px">slett</button>':'';
+    return '<div class="rcard"><div class="rsum"><b>'+esc(p.text)+'</b></div><div class="predchips">'+chips+'</div>'+ans+del+'</div>';
+  }).join('') : '<div class="emptym">Ingen prediksjoner enda. Lag den første! 🔮</div>');
 }
-document.getElementById('nyPred').addEventListener('click',function(){ if(!sb)return; var t=prompt('Hva skal tippes? (f.eks. «Hvem får flest bøter på turen?»)'); if(!t)return; sb.from('predictions').insert({text:t,created_by:ME,picks:{}}).then(function(){},function(){}); });
+document.getElementById('nyPred').addEventListener('click',function(){ if(!sb)return; if(tripStarted()){ alert('Prediksjonene er låst – turen har startet.'); return; } var t=prompt('Hva skal tippes? (f.eks. «Hvem får flest bøter?»)'); if(!t)return; sb.from('predictions').insert({text:t,created_by:ME,picks:{}}).then(function(){},function(){}); });
 predListEl.addEventListener('click',function(e){
+  var del=e.target.closest('[data-del]'); if(del){ sb.from('predictions').delete().eq('id',del.dataset.del).then(function(){},function(){}); return; }
   var chip=e.target.closest('.predchip'); if(chip && !chip.classList.contains('lock') && ME){ var id=chip.dataset.id; var p=predData.find(function(x){return String(x.id)===id;}); if(!p||p.resolved)return; var picks=Object.assign({},p.picks||{}); picks[ME]=chip.dataset.pid; sb.from('predictions').update({picks:picks}).eq('id',id).then(function(){},function(){}); return; }
   var ans=e.target.closest('.predans'); if(ans){ var id2=ans.dataset.id; var p2=predData.find(function(x){return String(x.id)===id2;}); if(!p2||p2.resolved)return; var answer=ans.dataset.ans; sb.from('predictions').update({answer:answer,resolved:true}).eq('id',id2).then(function(){},function(){}); var picks2=p2.picks||{}; Object.keys(picks2).forEach(function(voter){ if(picks2[voter]===answer) applyXp(voter,15); }); }
 });
