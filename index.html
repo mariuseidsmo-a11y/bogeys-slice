@@ -206,6 +206,31 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
 .mresult.ok{color:#bcd98a} .mresult.no{color:#e0a3a3}
 .emptym{text-align:center;color:var(--muted);font-size:12px;padding:14px}
 
+/* RUNDER */
+.rtype{display:flex;gap:8px}
+.rtbtn{flex:1;padding:12px 8px;border-radius:9px;border:1px solid rgba(212,175,55,.3);background:rgba(212,175,55,.05);color:var(--cream);font-weight:600;font-size:12px;cursor:pointer}
+.rtbtn.sel{border-color:var(--gold);background:rgba(212,175,55,.16)}
+.rinput{width:100%;padding:11px;border-radius:9px;border:1px solid rgba(212,175,55,.3);background:rgba(0,0,0,.3);color:var(--cream);font-family:'Inter',sans-serif;font-size:14px}
+.prow{display:flex;align-items:center;gap:10px;margin-top:8px}
+.prow img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold)}
+.prow .pn{flex:1;font-weight:600;font-size:13px}
+.prow input{width:60px;padding:8px;border-radius:8px;border:1px solid rgba(212,175,55,.3);background:rgba(0,0,0,.3);color:var(--cream);text-align:center;font-size:14px}
+.prow .plab{font-size:10px;color:var(--muted)}
+.teamrow{display:flex;gap:8px;justify-content:space-between}
+.tp{flex:1;text-align:center;padding:8px 4px;border-radius:10px;border:1px solid rgba(212,175,55,.2);background:rgba(212,175,55,.04);cursor:pointer}
+.tp img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
+.tp span{display:block;font-size:11px;margin-top:4px;color:var(--cream)}
+.tp .tbadge{font-family:'Playfair Display',serif;font-weight:800;font-size:12px;margin-top:3px}
+.tp.A{border-color:#7fd0ff} .tp.A .tbadge{color:#7fd0ff}
+.tp.B{border-color:#ff9db0} .tp.B .tbadge{color:#ff9db0}
+.winsel{display:flex;gap:8px}
+.winbtn{flex:1;padding:12px;border-radius:9px;border:1px solid rgba(212,175,55,.3);background:rgba(212,175,55,.05);color:var(--cream);font-weight:700;cursor:pointer}
+.winbtn.sel{border-color:var(--gold);background:rgba(212,175,55,.18)}
+.rcard{padding:12px 14px;border-radius:11px;margin-bottom:8px;border:1px solid rgba(212,175,55,.15);background:rgba(255,255,255,.03)}
+.rcard .rt{display:flex;justify-content:space-between;align-items:center}
+.rbadge{font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:20px;background:rgba(212,175,55,.1);color:var(--gold2);border:1px solid rgba(212,175,55,.3)}
+.rsum{font-size:14px;color:var(--cream);margin-top:6px}
+
 /* BANNER + TABBAR */
 .banner{position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; pointer-events:none; opacity:0}
 .banner.show{animation:bIn 1.6s ease forwards}
@@ -218,8 +243,8 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
 .tabbar{position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:460px; z-index:30;
   display:flex; justify-content:space-around; padding:11px 8px calc(11px + env(safe-area-inset-bottom));
   background:linear-gradient(180deg,rgba(7,17,12,.5),rgba(7,17,12,.97)); backdrop-filter:blur(10px); border-top:1px solid rgba(212,175,55,.3)}
-.tab{display:flex; flex-direction:column; align-items:center; gap:3px; font-size:9px; letter-spacing:1px; color:var(--muted); text-transform:uppercase; font-weight:600; cursor:pointer}
-.tab .i{font-size:19px; filter:grayscale(.5) opacity(.65)} .tab.on{color:var(--gold2)} .tab.on .i{filter:none}
+.tab{display:flex; flex-direction:column; align-items:center; gap:3px; font-size:8px; letter-spacing:.3px; color:var(--muted); text-transform:uppercase; font-weight:600; cursor:pointer}
+.tab .i{font-size:17px; filter:grayscale(.5) opacity(.65)} .tab.on{color:var(--gold2)} .tab.on .i{filter:none}
 </style>
 </head>
 <body>
@@ -283,6 +308,16 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
     <div class="pad"><div class="oom" id="oom"></div></div>
   </section>
 
+  <!-- RUNDER -->
+  <section class="screen" id="screen-runder">
+    <div class="hdr"><div class="brand"><div class="b1">Bogey's &amp; Slice</div><div class="b2">Runder &amp; score</div></div></div>
+    <div class="pad">
+      <button id="nyRunde" class="bigbtn">＋ Ny runde</button>
+      <div class="sec-h"><div class="t">Rundene</div><div class="s">hele turen</div></div>
+      <div id="roundList"></div>
+    </div>
+  </section>
+
   <!-- BØTER -->
   <section class="screen" id="screen-boter">
     <div class="hdr"><div class="brand"><div class="b1">Bogey's &amp; Slice</div><div class="b2">Bøtekasse</div></div>
@@ -329,6 +364,24 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
   </div>
 </div>
 
+<div id="roundSheet" class="sheet hide">
+  <div class="sheet-card">
+    <div class="sheet-title">Ny runde</div>
+    <div class="sheet-lab">Type</div>
+    <div class="rtype">
+      <button class="rtbtn sel" data-type="prestasjon">🏌️ Runde 1 · Prestasjon</button>
+      <button class="rtbtn" data-type="bigcaddy">🃏 Runde 2 · Big Caddy</button>
+    </div>
+    <div class="sheet-lab">Bane</div>
+    <input id="rCourse" class="rinput" placeholder="Banenavn">
+    <div class="sheet-lab">Dato</div>
+    <input id="rDate" class="rinput" type="date">
+    <div id="rBody"></div>
+    <button id="rSave" class="cfbtn" style="width:100%;margin-top:16px">Lagre runde</button>
+    <button id="rCancel" class="sheet-cancel">Avbryt</button>
+  </div>
+</div>
+
 <div id="xpSheet" class="sheet hide">
   <div class="sheet-card">
     <div class="sheet-title">Registrer XP</div>
@@ -346,6 +399,7 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
 <div class="tabbar" id="tabbar">
   <div class="tab on" data-scr="basecamp"><span class="i">🏕️</span>Basecamp</div>
   <div class="tab" data-scr="laget"><span class="i">🏆</span>Laget</div>
+  <div class="tab" data-scr="runder"><span class="i">⛳</span>Runder</div>
   <div class="tab" data-scr="boter"><span class="i">💰</span>Bøter</div>
   <div class="tab" data-scr="oppdrag"><span class="i">🕵️</span>Oppdrag</div>
   <div class="tab" data-scr="bilder"><span class="i">📸</span>Bilder</div>
@@ -669,6 +723,60 @@ xpSources.addEventListener('click',function(e){ var f=e.target.closest('.fine');
   pendingSrc=src; document.getElementById('xpAmtLab').textContent=src.ask; xpAmtWrap.style.display='block'; var i=document.getElementById('xpAmt'); i.value=''; setTimeout(function(){i.focus();},50);
 });
 document.getElementById('xpGo').addEventListener('click',function(){ if(!xpWhoSel||!pendingSrc)return; var v=parseInt(document.getElementById('xpAmt').value,10); if(isNaN(v)||v===0)return; applyXp(xpWhoSel, v); xpSheet.classList.add('hide'); });
+
+/* ===== Runder & score ===== */
+var roundType='prestasjon', roundData=[], teamAssign={}, winnerSel=null;
+var roundSheet=document.getElementById('roundSheet'), roundList=document.getElementById('roundList'), rBodyEl=document.getElementById('rBody');
+function renderRBody(){
+  if(roundType==='prestasjon'){
+    rBodyEl.innerHTML='<div class="sheet-lab">Stableford-poeng + birdies</div>'+players.map(function(p){
+      return '<div class="prow" data-id="'+p.id+'"><img src="'+p.img+'" style="object-position:'+p.op+'"><div class="pn">'+p.name+'</div><input class="sf" type="tel" inputmode="numeric" placeholder="Stbl"><span class="plab">🐦</span><input class="bd" type="tel" inputmode="numeric" placeholder="0"></div>';
+    }).join('');
+  } else {
+    teamAssign={}; players.forEach(function(p,i){teamAssign[p.id]=i<2?'A':'B';}); winnerSel=null;
+    rBodyEl.innerHTML='<div class="sheet-lab">Lag (trykk for å bytte A/B)</div><div class="teamrow" id="teamRow"></div><div class="sheet-lab">Vinnerlag</div><div class="winsel"><button class="winbtn" data-w="A">Lag A</button><button class="winbtn" data-w="B">Lag B</button></div>';
+    renderTeams();
+  }
+}
+function renderTeams(){ var tr=document.getElementById('teamRow'); if(!tr)return; tr.innerHTML=players.map(function(p){var t=teamAssign[p.id]; return '<div class="tp '+t+'" data-id="'+p.id+'"><img src="'+p.img+'" style="object-position:'+p.op+'"><span>'+p.name+'</span><div class="tbadge">Lag '+t+'</div></div>';}).join(''); }
+document.getElementById('nyRunde').addEventListener('click',function(){ roundType='prestasjon'; document.querySelectorAll('.rtbtn').forEach(function(b){b.classList.toggle('sel',b.dataset.type==='prestasjon');}); document.getElementById('rDate').value=new Date().toISOString().slice(0,10); document.getElementById('rCourse').value=''; renderRBody(); roundSheet.classList.remove('hide'); });
+document.getElementById('rCancel').addEventListener('click',function(){ roundSheet.classList.add('hide'); });
+document.querySelector('.rtype').addEventListener('click',function(e){ var b=e.target.closest('.rtbtn'); if(!b)return; roundType=b.dataset.type; document.querySelectorAll('.rtbtn').forEach(function(x){x.classList.toggle('sel',x===b);}); renderRBody(); });
+rBodyEl.addEventListener('click',function(e){
+  var tp=e.target.closest('.tp'); if(tp){ var id=tp.dataset.id; teamAssign[id]=teamAssign[id]==='A'?'B':'A'; renderTeams(); return; }
+  var w=e.target.closest('.winbtn'); if(w){ winnerSel=w.dataset.w; document.querySelectorAll('.winbtn').forEach(function(x){x.classList.toggle('sel',x===w);}); return; }
+});
+document.getElementById('rSave').addEventListener('click',function(){
+  if(!sb||!ME)return;
+  var course=(document.getElementById('rCourse').value||'Ukjent bane').trim();
+  var date=document.getElementById('rDate').value||new Date().toISOString().slice(0,10);
+  if(roundType==='prestasjon'){
+    var scores={};
+    document.querySelectorAll('#rBody .prow').forEach(function(row){ var id=row.dataset.id; var sf=parseInt(row.querySelector('.sf').value,10)||0; var bd=parseInt(row.querySelector('.bd').value,10)||0; scores[id]={stableford:sf,birdies:bd}; });
+    sb.from('rounds').insert({type:'prestasjon',course:course,rdate:date,data:{scores:scores},created_by:ME}).then(function(){},function(){});
+    Object.keys(scores).forEach(function(id){ var s=scores[id]; var xp=s.stableford + s.birdies*10; if(xp>0) applyXp(id, xp); });
+  } else {
+    if(!winnerSel) return;
+    var teamA=players.filter(function(p){return teamAssign[p.id]==='A';}).map(function(p){return p.id;});
+    var teamB=players.filter(function(p){return teamAssign[p.id]==='B';}).map(function(p){return p.id;});
+    sb.from('rounds').insert({type:'bigcaddy',course:course,rdate:date,data:{teamA:teamA,teamB:teamB,winner:winnerSel},created_by:ME}).then(function(){},function(){});
+    (winnerSel==='A'?teamA:teamB).forEach(function(id){ applyXp(id, 20); });
+  }
+  roundSheet.classList.add('hide');
+});
+function loadRounds(){ if(!sb)return; sb.from('rounds').select('*').then(function(res){ if(res&&res.data){ roundData=res.data; renderRounds(); } }); }
+function renderRounds(){
+  var rows=roundData.slice().sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);});
+  if(!rows.length){ roundList.innerHTML='<div class="emptym">Ingen runder logget enda. Legg til den første! ⛳</div>'; return; }
+  roundList.innerHTML=rows.map(function(r){
+    var badge = r.type==='prestasjon'?'🏌️ Prestasjon':'🃏 Big Caddy';
+    var sum='';
+    if(r.type==='prestasjon' && r.data && r.data.scores){ var best=null; Object.keys(r.data.scores).forEach(function(id){var s=r.data.scores[id]; if(best===null||s.stableford>best.v)best={id:id,v:s.stableford};}); sum = best? ('Best: '+esc(nameOf(best.id))+' · '+best.v+' poeng') : ''; }
+    else if(r.data){ var w=r.data.winner; var team=(w==='A'?r.data.teamA:r.data.teamB)||[]; sum='Vinner: Lag '+w+' ('+team.map(function(id){return esc(nameOf(id));}).join(' & ')+')'; }
+    return '<div class="rcard"><div class="rt"><span class="rbadge">'+badge+'</span><span class="msub">'+esc(r.rdate||'')+'</span></div><div class="rsum"><b>'+esc(r.course||'')+'</b></div><div class="msub">'+sum+'</div></div>';
+  }).join('');
+}
+if(sb){ loadRounds(); sb.channel('rounds-rt').on('postgres_changes',{event:'*',schema:'public',table:'rounds'},function(){ loadRounds(); }).subscribe(); }
 </script>
 </body>
 </html>
