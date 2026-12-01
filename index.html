@@ -148,6 +148,43 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
 .pin-back{margin-top:16px; color:var(--muted); font-size:13px; cursor:pointer}
 .metag{text-align:center; color:var(--muted); font-size:12px; padding:22px 0 8px; cursor:pointer}
 
+/* BØTEKASSE */
+.bigbtn{width:100%;padding:16px;border:0;border-radius:12px;font-family:'Playfair Display',serif;font-weight:800;font-size:16px;letter-spacing:.5px;color:#1a1206;background:linear-gradient(180deg,var(--gold2),var(--gold) 60%,var(--goldlo));margin:4px 0;cursor:pointer}
+.bigbtn:active{transform:scale(.98)}
+.botTotals{display:flex;flex-direction:column;gap:8px}
+.botrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(212,175,55,.05);border:1px solid rgba(212,175,55,.15)}
+.botrow img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold)}
+.brname{width:72px;font-weight:600;font-size:13px}
+.brbar{flex:1;height:8px;border-radius:5px;background:rgba(0,0,0,.3);overflow:hidden}
+.brbar span{display:block;height:100%;background:linear-gradient(90deg,var(--goldlo),var(--gold2));border-radius:5px;transition:width .5s}
+.brkr{font-family:'Playfair Display',serif;font-weight:800;font-size:14px;color:var(--gold2);width:60px;text-align:right}
+.botFeed{display:flex;flex-direction:column;gap:8px}
+.feedrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(212,175,55,.12)}
+.fr-main{font-size:13px;color:var(--text)} .fr-main b{color:var(--cream)}
+.fr-fine{font-size:12px;color:var(--muted);margin-top:2px}
+.fr-side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.chip{font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:20px;white-space:nowrap}
+.chip.ok{background:rgba(160,200,90,.1);color:#bcd98a;border:1px solid rgba(160,200,90,.4)}
+.chip.pend{background:rgba(212,175,55,.08);color:var(--gold2);border:1px solid rgba(212,175,55,.35)}
+.confbtn{font-size:11px;padding:6px 10px;border-radius:8px;border:1px solid var(--gold);background:rgba(212,175,55,.1);color:var(--cream);cursor:pointer}
+.sheet{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
+.sheet.hide{display:none}
+.sheet-card{width:100%;max-width:460px;background:linear-gradient(180deg,var(--card1),var(--bg));border-top:1px solid var(--gold);border-radius:18px 18px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));max-height:86vh;overflow-y:auto}
+.sheet-title{font-family:'Playfair Display',serif;font-weight:800;font-size:20px;color:var(--cream);text-align:center;margin-bottom:4px}
+.sheet-lab{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
+.sheet-who{display:flex;gap:10px;justify-content:space-between}
+.sheet-who .w{flex:1;text-align:center;cursor:pointer;opacity:.45;transition:opacity .2s}
+.sheet-who .w.sel{opacity:1}
+.sheet-who img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:2px solid var(--gold)}
+.sheet-who .w.sel img{box-shadow:0 0 16px rgba(212,175,55,.6)}
+.sheet-who span{display:block;font-size:11px;margin-top:4px;color:var(--cream)}
+.cat-h{font-family:'Playfair Display',serif;font-style:italic;color:var(--gold2);font-size:14px;margin:12px 0 6px}
+.fine{display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border-radius:9px;background:rgba(212,175,55,.05);border:1px solid rgba(212,175,55,.15);margin-bottom:6px;cursor:pointer}
+.fine:active{background:rgba(212,175,55,.15)}
+.fine .fn{font-size:13px;color:var(--text)} .fine .fa{font-family:'Playfair Display',serif;font-weight:800;color:var(--gold2);font-size:14px;white-space:nowrap;margin-left:10px}
+.fine.dis{opacity:.35;pointer-events:none}
+.sheet-cancel{width:100%;margin-top:16px;padding:12px;border:1px solid rgba(212,175,55,.3);border-radius:10px;background:transparent;color:var(--muted);cursor:pointer}
+
 /* BANNER + TABBAR */
 .banner{position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; pointer-events:none; opacity:0}
 .banner.show{animation:bIn 1.6s ease forwards}
@@ -226,8 +263,15 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
 
   <!-- BØTER -->
   <section class="screen" id="screen-boter">
-    <div class="hdr"><div class="brand"><div class="b1">Bogey's &amp; Slice</div><div class="b2">Bøtekasse</div></div></div>
-    <div class="soon"><div class="ic">💰</div><div class="t">Bøtekassa kommer</div><div class="s">Reisetilpasset bøtekatalog med demokratisk bekreftelse og oppgjør på avslutningskvelden.</div></div>
+    <div class="hdr"><div class="brand"><div class="b1">Bogey's &amp; Slice</div><div class="b2">Bøtekasse</div></div>
+      <div class="count"><div class="num" id="botPott">0 kr</div><div class="lab">i potten</div></div></div>
+    <div class="pad">
+      <button id="giBot" class="bigbtn">＋ Gi en bot</button>
+      <div class="sec-h"><div class="t">Regnskap</div><div class="s">bekreftet</div></div>
+      <div class="botTotals" id="botTotals"></div>
+      <div class="sec-h"><div class="t">Siste bøter</div></div>
+      <div class="botFeed" id="botFeed"></div>
+    </div>
   </section>
 
   <!-- BILDER -->
@@ -236,6 +280,17 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
     <div class="soon"><div class="ic">📸</div><div class="t">Bildeveggen kommer</div><div class="s">Johannes' domene – alle laster opp fra mobil underveis på turen.</div></div>
   </section>
 
+</div>
+
+<div id="botSheet" class="sheet hide">
+  <div class="sheet-card">
+    <div class="sheet-title">Gi en bot</div>
+    <div class="sheet-lab">Hvem?</div>
+    <div class="sheet-who" id="botWho"></div>
+    <div class="sheet-lab">Hvilken bot?</div>
+    <div class="sheet-fines" id="botFines"></div>
+    <button id="botCancel" class="sheet-cancel">Avbryt</button>
+  </div>
 </div>
 
 <div class="banner" id="banner"><div><div class="lu">LEVEL UP</div><div class="lvn" id="bannerlv"></div></div></div>
@@ -432,6 +487,52 @@ document.getElementById('pinBtn').addEventListener('click',function(){
   }, neterr);
 });
 document.addEventListener('click',function(e){ if(e.target&&e.target.id==='meTag'){ try{localStorage.removeItem('bs_me');}catch(err){} ME=null; renderLoginPick(); login.classList.remove('hide'); } });
+
+/* ===== Bøtekasse ===== */
+var FINES=[
+ {cat:'✈️ Reise',items:[['Forsovet / sist til gate',100],['Glemt utstyr hjemme',50],['Bag-gebyr – sjekket ikke reglene',100],['Pass- eller boarding-rot',100],['Sist ut av hotellrommet',50]]},
+ {cat:'⛳ På banen',items:[['Driver i tre / OB',50],['«La meg sjekka AI»',30],['Buggy-uhell',200],['Tapt ball i eksotisk natur',30],['Brøt lokal regel',50],['300m rett i buskaset',40]]},
+ {cat:'🍺 19. hull',items:[['Øl før avtalt hull',50],['Glemte å spandere tapt match',100],['Snik-protime avslørt',75],['Tapte diskusjon – fortsatte likevel',50]]},
+ {cat:'🏨 Hotell & kveld',items:[['Snorking',50],['Sein til felles middag',50],['Kakse-bestilling',100],['Reklamasjon',75],['Truet med å gi vekk settet',25],['Forsvant etter ølbrillene',75]]}
+];
+var botData=[];
+function nameOf(id){var p=players.find(function(x){return x.id===id;});return p?p.name:'?';}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var botTotals=document.getElementById('botTotals'), botFeed=document.getElementById('botFeed'), botPott=document.getElementById('botPott');
+function renderBotTotals(){
+  var tot={},pott=0; players.forEach(function(p){tot[p.id]=0;});
+  botData.forEach(function(b){ if(b.status==='bekreftet'){ tot[b.player_id]=(tot[b.player_id]||0)+b.amount; pott+=b.amount; } });
+  var max=1; players.forEach(function(p){ if(tot[p.id]>max)max=tot[p.id]; });
+  botPott.textContent=pott+' kr';
+  botTotals.innerHTML=players.map(function(p){ var v=tot[p.id]||0;
+    return '<div class="botrow"><img src="'+p.img+'" style="object-position:'+p.op+'" alt=""><div class="brname">'+p.name+'</div><div class="brbar"><span style="width:'+(v/max*100)+'%"></span></div><div class="brkr">'+v+' kr</div></div>';
+  }).join('');
+}
+function renderBotFeed(){
+  var rows=botData.slice().sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);}).slice(0,30);
+  if(!rows.length){ botFeed.innerHTML='<div class="fr-fine" style="text-align:center;padding:18px">Ingen bøter enda. Noen må jo begynne. 😏</div>'; return; }
+  botFeed.innerHTML=rows.map(function(b){
+    var canConfirm = ME && b.status==='foreslatt' && b.given_by!==ME && (b.confirmed_by||[]).indexOf(ME)<0;
+    var chip = b.status==='bekreftet' ? '<span class="chip ok">bekreftet</span>' : '<span class="chip pend">venter</span>';
+    return '<div class="feedrow"><div class="fr-main"><b>'+esc(nameOf(b.given_by))+'</b> ga <b>'+esc(nameOf(b.player_id))+'</b><div class="fr-fine">'+esc(b.fine)+' · +'+b.amount+' kr</div></div><div class="fr-side">'+chip+(canConfirm?'<button class="confbtn" data-id="'+esc(b.id)+'">👍 Bekreft</button>':'')+'</div></div>';
+  }).join('');
+}
+function loadBoter(){ if(!sb)return; sb.from('boter').select('*').then(function(res){ if(res&&res.data){ botData=res.data; renderBotTotals(); renderBotFeed(); } }); }
+botFeed.addEventListener('click',function(e){ var btn=e.target.closest('.confbtn'); if(!btn||!ME)return; var id=btn.dataset.id; var b=botData.find(function(x){return String(x.id)===id;}); if(!b)return; var cb=(b.confirmed_by||[]).slice(); if(cb.indexOf(ME)<0)cb.push(ME); sb.from('boter').update({confirmed_by:cb,status:'bekreftet'}).eq('id',id).then(function(){},function(){}); });
+
+var botSheet=document.getElementById('botSheet'), botWho=document.getElementById('botWho'), botFinesEl=document.getElementById('botFines'), whoSel=null;
+document.getElementById('giBot').addEventListener('click',openBotSheet);
+document.getElementById('botCancel').addEventListener('click',function(){ botSheet.classList.add('hide'); });
+function openBotSheet(){
+  whoSel=null;
+  botWho.innerHTML=players.map(function(p){ return '<div class="w" data-id="'+p.id+'"><img src="'+p.img+'" style="object-position:'+p.op+'" alt=""><span>'+p.name+'</span></div>'; }).join('');
+  botFinesEl.innerHTML=FINES.map(function(c){ return '<div class="cat-h">'+c.cat+'</div>'+c.items.map(function(it){ return '<div class="fine dis" data-fine="'+esc(it[0])+'" data-amt="'+it[1]+'"><div class="fn">'+esc(it[0])+'</div><div class="fa">'+it[1]+' kr</div></div>'; }).join(''); }).join('');
+  botSheet.classList.remove('hide');
+}
+botWho.addEventListener('click',function(e){ var w=e.target.closest('.w'); if(!w)return; whoSel=w.dataset.id; botWho.querySelectorAll('.w').forEach(function(x){x.classList.toggle('sel',x===w);}); botFinesEl.querySelectorAll('.fine').forEach(function(f){f.classList.remove('dis');}); });
+botFinesEl.addEventListener('click',function(e){ var f=e.target.closest('.fine'); if(!f||f.classList.contains('dis')||!whoSel||!ME)return; var fine=f.dataset.fine, amt=parseInt(f.dataset.amt,10); sb.from('boter').insert({player_id:whoSel,fine:fine,amount:amt,given_by:ME}).then(function(){},function(){}); botSheet.classList.add('hide'); });
+
+if(sb){ loadBoter(); sb.channel('boter-rt').on('postgres_changes',{event:'*',schema:'public',table:'boter'},function(){ loadBoter(); }).subscribe(); }
 </script>
 </body>
 </html>
