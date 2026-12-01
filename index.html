@@ -793,7 +793,7 @@ function loadMissions(){ if(!sb)return; sb.from('missions').select('*').then(fun
 function renderMissions(){
   var mine=missionData.filter(function(m){return m.player_id===ME;});
   myM.innerHTML = mine.length ? mine.map(function(m){
-    if(m.status==='aktiv') return '<div class="mcard secret"><div class="mtag">🤫 Kun du ser dette</div><div class="mtext">'+esc(m.text)+'</div><div class="mrow"><button class="mbtn gold" data-reveal="'+esc(m.id)+'">Fullfør &amp; avslør</button></div></div>';
+    if(m.status==='aktiv') return '<div class="mcard secret"><div class="mtag">🤫 Kun du ser dette</div><div class="mtext">'+esc(m.text)+'</div><div class="mrow"><button class="mbtn gold" data-reveal="'+esc(m.id)+'">Fullfør &amp; avslør</button><button class="mbtn nei" data-forkast="'+esc(m.id)+'">✕ Forkast</button></div></div>';
     if(m.status==='avslort') return '<div class="mcard"><div class="mtag">venter på dommen</div><div class="mtext">'+esc(m.text)+'</div><div class="msub">'+(m.votes_ja||[]).length+' mener klart · '+(m.votes_nei||[]).length+' mener ikke</div></div>';
     return '';
   }).join('') : '<div class="emptym">Ingen aktive oppdrag. Trekk ett! 🎲</div>';
@@ -809,7 +809,7 @@ function renderMissions(){
   }).join('') : '<div class="emptym">Ingen fullførte oppdrag enda.</div>';
 }
 document.getElementById('drawMission').addEventListener('click',function(){ if(!ME||!sb)return; var t=MISSIONS[Math.floor(Math.random()*MISSIONS.length)]; sb.from('missions').insert({player_id:ME,text:t,status:'aktiv'}).then(function(){},function(){}); });
-myM.addEventListener('click',function(e){ var r=e.target.closest('[data-reveal]'); if(!r)return; sb.from('missions').update({status:'avslort'}).eq('id',r.dataset.reveal).then(function(){},function(){}); });
+myM.addEventListener('click',function(e){ var f=e.target.closest('[data-forkast]'); if(f){ sb.from('missions').delete().eq('id',f.dataset.forkast).then(function(){},function(){}); return; } var r=e.target.closest('[data-reveal]'); if(!r)return; sb.from('missions').update({status:'avslort'}).eq('id',r.dataset.reveal).then(function(){},function(){}); });
 voteM.addEventListener('click',function(e){
   var ja=e.target.closest('[data-ja]'), nei=e.target.closest('[data-nei]');
   var id = ja?ja.dataset.ja:(nei?nei.dataset.nei:null); if(!id||!ME)return;
