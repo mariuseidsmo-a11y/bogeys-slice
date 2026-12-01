@@ -470,7 +470,7 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
   <!-- DOKUMENTER -->
   <section class="screen" id="screen-dokumenter">
     <div class="hdr"><div class="brand"><div class="b1">Bogey's &amp; Slice</div><div class="b2">Dokumenter</div></div></div>
-    <div class="pad"><button id="docAdd" class="bigbtn">＋ Legg til dokument</button><div class="sec-h"><div class="t">Bookinger, pass, tee-times</div></div><div id="docList"></div></div>
+    <div class="pad"><button id="docAdd" class="bigbtn">＋ Legg til dokument</button><div class="sec-h"><div class="t">Bookinger: hotell, taxi, restaurant</div></div><div id="docList"></div></div>
   </section>
 
   <!-- REISEPLAN -->
@@ -569,7 +569,7 @@ var players=[
  {id:'marius',name:'Marius',cls:'Orakelet',lvl:0,ovr:78,xp:0,flair:'«La meg sjekka AI» · Hundvåg',img:'marius.jpg',op:'50% 30%',
   stats:[['Driv',70],['Jern',71],['Chip',73],['Putt',74,'hl'],['Brains',66],['Alibi',99,'joke']]},
  {id:'eirik',name:'Eirik',cls:'Kraftkolossen',lvl:0,ovr:80,xp:0,flair:'Logistikk-general · 300m',img:'eirik.jpg',op:'50% 26%',
-  stats:[['Driv',88,'hl'],['Jern',75],['Chip',70],['Putt',69],['Brains',73],['Skryt',95,'joke']]},
+  stats:[['Driv',88,'hl'],['Jern',75],['Chip',70],['Putt',69],['Brains',73],['Ex-pro',95,'joke']]},
  {id:'johannes',name:'Johannes',cls:'Snik-strategen',lvl:0,ovr:76,xp:0,flair:'Grunder · husfotograf',img:'johannes.jpg',op:'50% 32%',imgUp:'johannes_flame.jpg',opUp:'50% 24%',upLvl:10,
   stats:[['Driv',74],['Jern',77],['Chip',75],['Putt',72],['Brains',80,'hl'],['Klovn',97,'joke']]},
  {id:'thomas',name:'Thomas',cls:'Vitenskapsmannen',lvl:0,ovr:77,xp:0,flair:'Bryson-setup · pappa først',img:'thomas.jpg',op:'50% 30%',
@@ -920,7 +920,7 @@ document.getElementById('rSave').addEventListener('click',function(){
 });
 function loadRounds(){ if(!sb)return; sb.from('rounds').select('*').then(function(res){ if(res&&res.data){ roundData=res.data; renderRounds(); if(typeof renderPred==='function')renderPred(); } }); }
 function renderRounds(){
-  var rows=roundData.slice().sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);});
+  var rows=roundData.filter(function(r){return r.type!=='ovelse';}).sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);});
   if(!rows.length){ roundList.innerHTML='<div class="emptym">Ingen runder logget enda. Legg til den første! ⛳</div>'; return; }
   roundList.innerHTML=rows.map(function(r){
     var badge = r.type==='prestasjon'?'🏌️ Prestasjon':(r.type==='bigcaddy'?'🃏 Big Caddy':'🏋️ Øving');
