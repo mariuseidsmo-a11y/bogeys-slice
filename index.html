@@ -289,10 +289,14 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
 .roast{padding:12px 14px;margin:0 18px 14px;border-radius:12px;background:linear-gradient(160deg,rgba(212,175,55,.1),rgba(7,17,12,.3));border:1px solid rgba(212,175,55,.25);font-size:13px;color:var(--cream);line-height:1.45}
 .roast b{color:var(--gold2)}
 .potnote{text-align:center;font-size:12px;color:var(--gold2);background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.2);border-radius:10px;padding:9px;margin:10px 0}
-#xptoast{position:fixed;left:50%;top:76px;z-index:58;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1206;font-family:'Playfair Display',serif;font-weight:800;padding:10px 20px;border-radius:30px;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;font-size:15px;white-space:nowrap}
-#xptoast.show{animation:xptoastin 1.4s ease forwards}
+#xptoast{position:fixed;left:50%;top:74px;z-index:58;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1206;padding:9px 20px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:1px;max-width:86vw;text-align:center}
+#xptoast .xpt-main{font-family:'Playfair Display',serif;font-weight:800;font-size:16px;line-height:1.1}
+#xptoast .xpt-sub{font-size:11px;font-weight:600;opacity:.85;line-height:1.25}
+#xptoast.show{animation:xptoastin 1.9s ease forwards}
 #xptoast.minus{background:linear-gradient(180deg,#e0a3a3,#9c5555);color:#fff}
-@keyframes xptoastin{0%{opacity:0;transform:translateX(-50%) translateY(-18px) scale(.8)}15%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}80%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-14px) scale(.95)}}
+@keyframes xptoastin{0%{opacity:0;transform:translateX(-50%) translateY(-18px) scale(.8)}12%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}85%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-14px) scale(.95)}}
+.tapped{box-shadow:0 0 0 2px var(--gold),0 0 16px rgba(212,175,55,.55)!important;border-color:var(--gold)!important;animation:tappop .45s ease}
+@keyframes tappop{0%{transform:scale(1)}35%{transform:scale(1.05)}100%{transform:scale(1)}}
 .mergrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .merbtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 6px;border-radius:12px;border:1px solid rgba(212,175,55,.25);background:rgba(212,175,55,.05);color:var(--cream);font-size:22px;cursor:pointer}
 .merbtn span{font-size:11px;font-weight:600}
@@ -719,8 +723,10 @@ function celebrate(p,newL,flame){
   bannerlv.textContent = flame ? (p.name+' tenner fakkelen 🔥') : (p.name+' → Level '+newL);
   banner.classList.remove('show'); void banner.offsetWidth; banner.classList.add('show');
 }
-function showXpToast(name,amount){ var t=document.getElementById('xptoast'); if(!t)return; var plus=amount>=0; t.className=''; void t.offsetWidth; t.textContent=(plus?'+':'−')+Math.abs(amount)+' XP · '+name; if(!plus)t.classList.add('minus'); t.classList.add('show'); if(navigator.vibrate)navigator.vibrate(plus?35:[20,30,20]); }
-function applyXp(pid,delta){
+function showXpToast(name,amount,label){ var t=document.getElementById('xptoast'); if(!t)return; var plus=amount>=0; t.className=''; void t.offsetWidth; var sub=name+(label?' · '+label:''); t.innerHTML='<span class="xpt-main">'+(plus?'+':'−')+Math.abs(amount)+' XP</span><span class="xpt-sub">'+esc(sub)+'</span>'; if(!plus)t.classList.add('minus'); t.classList.add('show'); if(navigator.vibrate)navigator.vibrate(plus?35:[20,30,20]); }
+function flashPick(el,cb,ms){ if(!el){ if(cb)cb(); return; } el.classList.add('tapped'); if(navigator.vibrate)navigator.vibrate(18); setTimeout(function(){ if(el)el.classList.remove('tapped'); if(cb)cb(); }, ms||460); }
+function showInfoToast(main,sub){ var t=document.getElementById('xptoast'); if(!t)return; t.className=''; void t.offsetWidth; t.innerHTML='<span class="xpt-main">'+esc(main)+'</span>'+(sub?'<span class="xpt-sub">'+esc(sub)+'</span>':''); t.classList.add('show'); if(navigator.vibrate)navigator.vibrate(18); }
+function applyXp(pid,delta,label){
   var p=players.find(function(x){return x.id===pid;}); if(!p||!sb)return;
   var oldL=levelFromXp(Number(p.xp));
   var nx=Math.max(0, Number(p.xp)+delta);
@@ -729,7 +735,7 @@ function applyXp(pid,delta){
   sb.from('players').update({xp:nx,lvl:nl,up:up,updated_at:new Date().toISOString()}).eq('id',pid).then(function(){},function(){});
   p.xp=nx; p.lvl=nl; if(up&&p.imgUp){p._up=true;p.img=p.imgUp;p.op=p.opUp;}
   syncCard(p); renderOOM(); refreshCrew();
-  if(delta) showXpToast(p.name, delta);
+  if(delta) showXpToast(p.name, delta, label);
   if(nl>oldL) celebrate(p,nl, up&&!wasUp);
 }
 function renderOOM(){
@@ -849,7 +855,7 @@ function renderBotFeed(){
   }).join('');
 }
 function loadBoter(){ if(!sb)return; sb.from('boter').select('*').then(function(res){ if(res&&res.data){ botData=res.data; renderBotTotals(); renderBotFeed(); } }); }
-botFeed.addEventListener('click',function(e){ var del=e.target.closest('.angrebtn'); if(del){ sb.from('boter').delete().eq('id',del.dataset.del).then(function(){},function(){}); return; } var btn=e.target.closest('.confbtn'); if(!btn||!ME)return; var id=btn.dataset.id; var b=botData.find(function(x){return String(x.id)===id;}); if(!b)return; var cb=(b.confirmed_by||[]).slice(); if(cb.indexOf(ME)<0)cb.push(ME); var needed=b.custom?(players.length-1):1; var st=cb.length>=needed?'bekreftet':'foreslatt'; var wasBek=b.status==='bekreftet'; sb.from('boter').update({confirmed_by:cb,status:st}).eq('id',id).then(function(){},function(){}); if(st==='bekreftet'&&!wasBek){ applyXp(b.player_id, -Math.max(1,Math.round(b.amount/10))); } });
+botFeed.addEventListener('click',function(e){ var del=e.target.closest('.angrebtn'); if(del){ sb.from('boter').delete().eq('id',del.dataset.del).then(function(){},function(){}); return; } var btn=e.target.closest('.confbtn'); if(!btn||!ME)return; var id=btn.dataset.id; var b=botData.find(function(x){return String(x.id)===id;}); if(!b)return; var cb=(b.confirmed_by||[]).slice(); if(cb.indexOf(ME)<0)cb.push(ME); var needed=b.custom?(players.length-1):1; var st=cb.length>=needed?'bekreftet':'foreslatt'; var wasBek=b.status==='bekreftet'; sb.from('boter').update({confirmed_by:cb,status:st}).eq('id',id).then(function(){},function(){}); if(st==='bekreftet'&&!wasBek){ applyXp(b.player_id, -Math.max(1,Math.round(b.amount/10)), 'Bot: '+b.fine); } flashPick(btn); });
 
 var botSheet=document.getElementById('botSheet'), botWho=document.getElementById('botWho'), botFinesEl=document.getElementById('botFines'), whoSel=null;
 document.getElementById('giBot').addEventListener('click',openBotSheet);
@@ -869,10 +875,10 @@ botFinesEl.addEventListener('click',function(e){
     var t=(document.getElementById('cfText').value||'').trim();
     var a=parseInt(document.getElementById('cfAmt').value,10);
     if(!t||!a||a<0)return;
-    insertBot(t,a,true); botSheet.classList.add('hide'); return;
+    insertBot(t,a,true); showInfoToast('Bot foreslått 💰',(whoSel==='ALL'?'Hele gjengen':nameOf(whoSel))+' · '+t+' · '+a+' kr'); botSheet.classList.add('hide'); return;
   }
   var f=e.target.closest('.fine'); if(!f||f.classList.contains('dis')||!whoSel||!ME)return;
-  insertBot(f.dataset.fine, parseInt(f.dataset.amt,10), false); botSheet.classList.add('hide');
+  insertBot(f.dataset.fine, parseInt(f.dataset.amt,10), false); showInfoToast('Bot foreslått 💰',(whoSel==='ALL'?'Hele gjengen':nameOf(whoSel))+' · '+f.dataset.fine); flashPick(f,function(){ botSheet.classList.add('hide'); });
 });
 
 if(sb){ loadBoter(); sb.channel('boter-rt').on('postgres_changes',{event:'*',schema:'public',table:'boter'},function(){ loadBoter(); }).subscribe(); }
@@ -922,6 +928,7 @@ myM.addEventListener('click',function(e){ var f=e.target.closest('[data-forkast]
 voteM.addEventListener('click',function(e){
   var ja=e.target.closest('[data-ja]'), nei=e.target.closest('[data-nei]');
   var id = ja?ja.dataset.ja:(nei?nei.dataset.nei:null); if(!id||!ME)return;
+  flashPick(ja||nei);
   var m=missionData.find(function(x){return String(x.id)===id;}); if(!m)return;
   var vj=(m.votes_ja||[]).filter(function(x){return x!==ME;}), vn=(m.votes_nei||[]).filter(function(x){return x!==ME;});
   if(ja)vj.push(ME); else vn.push(ME);
@@ -930,7 +937,7 @@ voteM.addEventListener('click',function(e){
   else if(vn.length>others/2){ upd.result='feilet'; upd.status='ferdig'; }
   sb.from('missions').update(upd).eq('id',id).then(function(){},function(){});
 });
-function awardMission(pid){ applyXp(pid, 30); }
+function awardMission(pid){ applyXp(pid, 30, 'Hemmelig oppdrag klart 🕵️'); }
 if(sb){ loadMissions(); sb.channel('missions-rt').on('postgres_changes',{event:'*',schema:'public',table:'missions'},function(){ loadMissions(); }).subscribe(); }
 
 /* ===== Registrer XP ===== */
@@ -954,10 +961,10 @@ document.getElementById('regXp').addEventListener('click',function(){
 document.getElementById('xpCancel').addEventListener('click',function(){ xpSheet.classList.add('hide'); });
 xpWho.addEventListener('click',function(e){ var w=e.target.closest('.w'); if(!w)return; xpWhoSel=w.dataset.id; xpWho.querySelectorAll('.w').forEach(function(x){x.classList.toggle('sel',x===w);}); xpSources.querySelectorAll('.fine').forEach(function(f){f.classList.remove('dis');}); });
 xpSources.addEventListener('click',function(e){ var f=e.target.closest('.fine'); if(!f||f.classList.contains('dis')||!xpWhoSel)return; var src=XPSRC.filter(function(s){return s.k===f.dataset.k;})[0]; if(!src)return;
-  if(typeof src.fixed==='number'){ applyXp(xpWhoSel, src.fixed); if(src.deed&&sb) sb.from('deeds').insert({player_id:xpWhoSel,type:src.deed}).then(function(){},function(){}); xpSheet.classList.add('hide'); return; }
+  if(typeof src.fixed==='number'){ applyXp(xpWhoSel, src.fixed, src.t); if(src.deed&&sb) sb.from('deeds').insert({player_id:xpWhoSel,type:src.deed}).then(function(){},function(){}); flashPick(f,function(){ xpSheet.classList.add('hide'); }); return; }
   pendingSrc=src; document.getElementById('xpAmtLab').textContent=src.ask; xpAmtWrap.style.display='block'; var i=document.getElementById('xpAmt'); i.value=''; setTimeout(function(){i.focus();},50);
 });
-document.getElementById('xpGo').addEventListener('click',function(){ if(!xpWhoSel||!pendingSrc)return; var v=parseInt(document.getElementById('xpAmt').value,10); if(isNaN(v)||v===0)return; applyXp(xpWhoSel, v); xpSheet.classList.add('hide'); });
+document.getElementById('xpGo').addEventListener('click',function(){ if(!xpWhoSel||!pendingSrc)return; var v=parseInt(document.getElementById('xpAmt').value,10); if(isNaN(v)||v===0)return; applyXp(xpWhoSel, v, 'Egendefinert'); xpSheet.classList.add('hide'); });
 
 /* ===== Runder & score ===== */
 var roundType='prestasjon', roundData=[], teamAssign={}, winnerSel=null;
@@ -1043,26 +1050,26 @@ document.getElementById('rSave').addEventListener('click',function(){
   if(roundType==='prestasjon'){
     var scores=collectScores();
     sb.from('rounds').insert({type:'prestasjon',course:course,rdate:date,data:{scores:scores,scorecard:scorecardUrl,scorecard_path:scorecardPath},created_by:ME}).then(function(){},function(){});
-    Object.keys(scores).forEach(function(id){ var s=scores[id]; var xp=s.stableford + s.birdies*10 + s.eagles*25 + s.hio*100; if(xp>0) applyXp(id, xp); });
+    Object.keys(scores).forEach(function(id){ var s=scores[id]; var xp=s.stableford + s.birdies*10 + s.eagles*25 + s.hio*100; if(xp>0) applyXp(id, xp, 'Prestasjon'); });
   } else if(roundType==='sandbagger'){
     var g=sbDef();
     if(g.mode==='perf'){
       var ss=collectScores();
       sb.from('rounds').insert({type:'sandbagger',course:course,rdate:date,data:{game:g.k,gameName:g.n,mode:'perf',scores:ss,scorecard:scorecardUrl,scorecard_path:scorecardPath},created_by:ME}).then(function(){},function(){});
-      Object.keys(ss).forEach(function(id){ var s=ss[id]; var xp=s.stableford + s.birdies*10 + s.eagles*25 + s.hio*100; if(xp>0) applyXp(id, xp); });
+      Object.keys(ss).forEach(function(id){ var s=ss[id]; var xp=s.stableford + s.birdies*10 + s.eagles*25 + s.hio*100; if(xp>0) applyXp(id, xp, g.n); });
     } else {
       var winners=players.filter(function(p){return sbWinners[p.id];}).map(function(p){return p.id;});
       if(!winners.length){ alert('Velg minst én vinner.'); return; }
       var big=document.getElementById('sbBig')&&document.getElementById('sbBig').checked;
       sb.from('rounds').insert({type:'sandbagger',course:course,rdate:date,data:{game:g.k,gameName:g.n,mode:'match',winners:winners,big:!!big,scorecard:scorecardUrl,scorecard_path:scorecardPath},created_by:ME}).then(function(){},function(){});
-      winners.forEach(function(id){ applyXp(id, 20 + (big?10:0)); });
+      winners.forEach(function(id){ applyXp(id, 20 + (big?10:0), g.n+(big?' · overlegen':' · seier')); });
     }
   } else {
     if(!winnerSel) return;
     var teamA=players.filter(function(p){return teamAssign[p.id]==='A';}).map(function(p){return p.id;});
     var teamB=players.filter(function(p){return teamAssign[p.id]==='B';}).map(function(p){return p.id;});
     sb.from('rounds').insert({type:'bigcaddy',course:course,rdate:date,data:{teamA:teamA,teamB:teamB,winner:winnerSel,scorecard:scorecardUrl,scorecard_path:scorecardPath},created_by:ME}).then(function(){},function(){});
-    (winnerSel==='A'?teamA:teamB).forEach(function(id){ applyXp(id, 20); });
+    (winnerSel==='A'?teamA:teamB).forEach(function(id){ applyXp(id, 20, 'Big Caddy · seier'); });
   }
   roundSheet.classList.add('hide');
 });
@@ -1087,7 +1094,7 @@ if(sb){ loadRounds(); sb.channel('rounds-rt').on('postgres_changes',{event:'*',s
 var ovSheet=document.getElementById('ovSheet');
 var nyOvBtn=document.getElementById('nyOv'); if(nyOvBtn)nyOvBtn.addEventListener('click',function(){ if(!ME)return; ovSheet.classList.remove('hide'); });
 document.getElementById('ovCancel').addEventListener('click',function(){ ovSheet.classList.add('hide'); });
-document.querySelector('.ovopts').addEventListener('click',function(e){ var b=e.target.closest('.ovbtn'); if(!b||!ME||!sb)return; var kind=b.dataset.kind, xp=parseInt(b.dataset.xp,10)||0; sb.from('rounds').insert({type:'ovelse',rdate:new Date().toISOString().slice(0,10),data:{kind:kind,by:ME},created_by:ME}).then(function(){},function(){}); applyXp(ME,xp); ovSheet.classList.add('hide'); });
+document.querySelector('.ovopts').addEventListener('click',function(e){ var b=e.target.closest('.ovbtn'); if(!b||!ME||!sb)return; var kind=b.dataset.kind, xp=parseInt(b.dataset.xp,10)||0; var knm={'18':'18 hull','9':'9 hull','range':'Range-økt','sim':'Sim-økt'}; sb.from('rounds').insert({type:'ovelse',rdate:new Date().toISOString().slice(0,10),data:{kind:kind,by:ME},created_by:ME}).then(function(){},function(){}); applyXp(ME,xp,'Øving: '+(knm[kind]||kind)); flashPick(b,function(){ ovSheet.classList.add('hide'); }); });
 
 /* ===== Seremoni ===== */
 function renderSeremoni(){
@@ -1217,8 +1224,8 @@ function renderPred(){ if(!predListEl)return; var locked=tripStarted(); var rows
 document.getElementById('nyPred').addEventListener('click',function(){ if(!sb)return; if(tripStarted()){ alert('Prediksjonene er låst – turen har startet.'); return; } var t=prompt('Hva skal tippes? (f.eks. «Hvem får flest bøter?»)'); if(!t)return; sb.from('predictions').insert({text:t,created_by:ME,picks:{}}).then(function(){},function(){}); });
 predListEl.addEventListener('click',function(e){
   var del=e.target.closest('[data-del]'); if(del){ sb.from('predictions').delete().eq('id',del.dataset.del).then(function(){},function(){}); return; }
-  var chip=e.target.closest('.predchip'); if(chip && !chip.classList.contains('lock') && ME){ var id=chip.dataset.id; var p=predData.find(function(x){return String(x.id)===id;}); if(!p||p.resolved)return; var picks=Object.assign({},p.picks||{}); picks[ME]=chip.dataset.pid; sb.from('predictions').update({picks:picks}).eq('id',id).then(function(){},function(){}); return; }
-  var ans=e.target.closest('.predans'); if(ans){ var id2=ans.dataset.id; var p2=predData.find(function(x){return String(x.id)===id2;}); if(!p2||p2.resolved)return; var answer=ans.dataset.ans; sb.from('predictions').update({answer:answer,resolved:true}).eq('id',id2).then(function(){},function(){}); var picks2=p2.picks||{}; Object.keys(picks2).forEach(function(voter){ if(picks2[voter]===answer) applyXp(voter,15); }); }
+  var chip=e.target.closest('.predchip'); if(chip && !chip.classList.contains('lock') && ME){ var id=chip.dataset.id; var p=predData.find(function(x){return String(x.id)===id;}); if(!p||p.resolved)return; flashPick(chip); var picks=Object.assign({},p.picks||{}); picks[ME]=chip.dataset.pid; sb.from('predictions').update({picks:picks}).eq('id',id).then(function(){},function(){}); return; }
+  var ans=e.target.closest('.predans'); if(ans){ var id2=ans.dataset.id; var p2=predData.find(function(x){return String(x.id)===id2;}); if(!p2||p2.resolved)return; var answer=ans.dataset.ans; flashPick(ans); sb.from('predictions').update({answer:answer,resolved:true}).eq('id',id2).then(function(){},function(){}); var picks2=p2.picks||{}; Object.keys(picks2).forEach(function(voter){ if(picks2[voter]===answer) applyXp(voter,15,'Riktig prediksjon 🔮'); }); }
 });
 if(sb){ loadPred(); sb.channel('pred-rt').on('postgres_changes',{event:'*',schema:'public',table:'predictions'},function(){loadPred();}).subscribe(); }
 
@@ -1238,7 +1245,7 @@ function renderDisk(){ var rows=diskData.slice().sort(function(a,b){return new D
 document.getElementById('nyDisk').addEventListener('click',function(){ if(!sb)return; var t=prompt('Hva er påstanden/diskusjonen?'); if(!t)return; sb.from('discussions').insert({text:t,created_by:ME,votes:{}}).then(function(){},function(){}); });
 diskListEl.addEventListener('click',function(e){
   var del=e.target.closest('[data-del]'); if(del){ sb.from('discussions').delete().eq('id',del.dataset.del).then(function(){},function(){}); return; }
-  var chip=e.target.closest('.predchip'); if(chip && ME){ var id=chip.dataset.id; var d=diskData.find(function(x){return String(x.id)===id;}); if(!d)return; var votes=Object.assign({},d.votes||{}); votes[ME]=chip.dataset.pid; sb.from('discussions').update({votes:votes}).eq('id',id).then(function(){},function(){}); }
+  var chip=e.target.closest('.predchip'); if(chip && ME){ var id=chip.dataset.id; var d=diskData.find(function(x){return String(x.id)===id;}); if(!d)return; flashPick(chip); var votes=Object.assign({},d.votes||{}); votes[ME]=chip.dataset.pid; sb.from('discussions').update({votes:votes}).eq('id',id).then(function(){},function(){}); }
 });
 if(sb){ loadDisk(); sb.channel('disk-rt').on('postgres_changes',{event:'*',schema:'public',table:'discussions'},function(){loadDisk();}).subscribe(); }
 
