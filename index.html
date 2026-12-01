@@ -273,6 +273,11 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
 .badge2row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .badge2{text-align:center;opacity:.3;filter:grayscale(1)} .badge2.on{opacity:1;filter:none}
 .b2i{font-size:22px} .b2t{font-size:8px;color:var(--muted);margin-top:2px;line-height:1.1}
+.photogrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.photocell{border-radius:10px;overflow:hidden;border:1px solid rgba(212,175,55,.2);background:rgba(0,0,0,.2)}
+.photocell img{width:100%;display:block;aspect-ratio:1;object-fit:cover}
+.phmeta{font-size:10px;color:var(--muted);padding:6px 8px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.phdel{background:transparent;border:0;color:var(--muted);cursor:pointer;font-size:12px}
 
 /* BANNER + TABBAR */
 .banner{position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; pointer-events:none; opacity:0}
@@ -379,7 +384,11 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
   <!-- BILDER -->
   <section class="screen" id="screen-bilder">
     <div class="hdr"><div class="brand"><div class="b1">Bogey's &amp; Slice</div><div class="b2">Bildevegg</div></div></div>
-    <div class="soon"><div class="ic">📸</div><div class="t">Bildeveggen kommer</div><div class="s">Johannes' domene – alle laster opp fra mobil underveis på turen.</div></div>
+    <div class="pad">
+      <label class="bigbtn" style="display:block;text-align:center">📸 Last opp bilde<input id="photoInput" type="file" accept="image/*" style="display:none"></label>
+      <div id="photoStatus" class="msub" style="text-align:center;min-height:16px"></div>
+      <div id="photoGrid" class="photogrid"></div>
+    </div>
   </section>
 
   <!-- OPPDRAG -->
@@ -1029,6 +1038,28 @@ diskListEl.addEventListener('click',function(e){
   var chip=e.target.closest('.predchip'); if(chip && ME){ var id=chip.dataset.id; var d=diskData.find(function(x){return String(x.id)===id;}); if(!d)return; var votes=Object.assign({},d.votes||{}); votes[ME]=chip.dataset.pid; sb.from('discussions').update({votes:votes}).eq('id',id).then(function(){},function(){}); }
 });
 if(sb){ loadDisk(); sb.channel('disk-rt').on('postgres_changes',{event:'*',schema:'public',table:'discussions'},function(){loadDisk();}).subscribe(); }
+
+/* ===== Bildevegg ===== */
+var photoGrid=document.getElementById('photoGrid'), photoData=[];
+function loadPhotos(){ if(!sb)return; sb.from('photos').select('*').then(function(res){ if(res&&res.data){photoData=res.data; renderPhotos();} }); }
+function renderPhotos(){ var rows=photoData.slice().sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);});
+  photoGrid.innerHTML = rows.length? rows.map(function(p){ var del=(p.uploaded_by===ME)?' <button class="phdel" data-del="'+esc(p.id)+'" data-path="'+esc(p.path||'')+'">✕</button>':''; return '<div class="photocell"><img src="'+esc(p.url)+'" alt="" loading="lazy"><div class="phmeta"><span>'+esc(nameOf(p.uploaded_by))+'</span>'+del+'</div></div>'; }).join('') : '<div class="emptym">Ingen bilder enda. Last opp det første! 📸</div>';
+}
+var pInput=document.getElementById('photoInput');
+if(pInput) pInput.addEventListener('change',function(e){
+  var file=e.target.files&&e.target.files[0]; if(!file||!sb||!ME)return;
+  var st=document.getElementById('photoStatus'); st.textContent='Laster opp...';
+  var ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+  var path=Date.now()+'_'+Math.random().toString(36).slice(2,8)+'.'+ext;
+  sb.storage.from('bilder').upload(path,file).then(function(res){
+    if(res&&res.error){ st.textContent='Opplasting feilet.'; return; }
+    var pub=sb.storage.from('bilder').getPublicUrl(path); var url=(pub&&pub.data&&pub.data.publicUrl)||'';
+    sb.from('photos').insert({url:url,path:path,uploaded_by:ME}).then(function(){st.textContent='';},function(){st.textContent='';});
+  },function(){ st.textContent='Opplasting feilet.'; });
+  e.target.value='';
+});
+if(photoGrid) photoGrid.addEventListener('click',function(e){ var del=e.target.closest('.phdel'); if(!del)return; var id=del.dataset.del, path=del.dataset.path; sb.from('photos').delete().eq('id',id).then(function(){},function(){}); if(path) sb.storage.from('bilder').remove([path]).then(function(){},function(){}); });
+if(sb){ loadPhotos(); sb.channel('photos-rt').on('postgres_changes',{event:'*',schema:'public',table:'photos'},function(){loadPhotos();}).subscribe(); }
 
 renderBasecampStats(); renderRoast();
 </script>
