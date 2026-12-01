@@ -246,6 +246,34 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
 .aw-val{font-family:'Playfair Display',serif;font-weight:800;color:var(--cream);font-size:12px}
 .aw-none{font-size:12px;color:var(--muted);font-style:italic}
 
+/* MER + NYE SEKSJONER */
+.roast{padding:12px 14px;margin:0 18px 14px;border-radius:12px;background:linear-gradient(160deg,rgba(212,175,55,.1),rgba(7,17,12,.3));border:1px solid rgba(212,175,55,.25);font-size:13px;color:var(--cream);line-height:1.45}
+.roast b{color:var(--gold2)}
+.mergrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.merbtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 6px;border-radius:12px;border:1px solid rgba(212,175,55,.25);background:rgba(212,175,55,.05);color:var(--cream);font-size:22px;cursor:pointer}
+.merbtn span{font-size:11px;font-weight:600}
+.merbtn:active{transform:scale(.97)}
+.addrow{display:flex;gap:8px;margin-bottom:12px} .addrow .rinput{flex:1}
+.clrow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;margin-bottom:6px;background:rgba(255,255,255,.03);border:1px solid rgba(212,175,55,.12);cursor:pointer}
+.clrow.done{opacity:.55} .clrow.done .cltext{text-decoration:line-through}
+.clcheck{width:24px;height:24px;border-radius:6px;border:1.5px solid var(--gold);display:flex;align-items:center;justify-content:center;color:var(--gold2);font-weight:800;flex-shrink:0}
+.cltext{flex:1;font-size:14px;color:var(--cream)}
+.clx{background:transparent;border:0;color:var(--muted);font-size:13px;cursor:pointer}
+.doclink{display:inline-block;margin-top:6px;color:var(--gold2);font-size:13px}
+.predchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.predchip{padding:7px 11px;border-radius:20px;border:1px solid rgba(212,175,55,.3);background:rgba(212,175,55,.05);color:var(--cream);font-size:12px;cursor:pointer}
+.predchip.sel{border-color:var(--gold);background:rgba(212,175,55,.2);color:var(--gold2)}
+.predchip.lock{opacity:.6;pointer-events:none}
+.predfasit{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.predans{padding:5px 9px;border-radius:8px;border:1px solid rgba(212,175,55,.3);background:transparent;color:var(--muted);font-size:11px;cursor:pointer}
+.achcard{padding:12px;border-radius:12px;margin-bottom:10px;border:1px solid rgba(212,175,55,.2);background:rgba(255,255,255,.03)}
+.achhead{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.achhead img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold)}
+.achname{font-weight:700;color:var(--cream)} .achname small{display:block;color:var(--muted);font-size:11px;font-weight:500}
+.badge2row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.badge2{text-align:center;opacity:.3;filter:grayscale(1)} .badge2.on{opacity:1;filter:none}
+.b2i{font-size:22px} .b2t{font-size:8px;color:var(--muted);margin-top:2px;line-height:1.1}
+
 /* BANNER + TABBAR */
 .banner{position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; pointer-events:none; opacity:0}
 .banner.show{animation:bIn 1.6s ease forwards}
@@ -294,11 +322,12 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
       <div class="ic-val" id="destDays" style="color:var(--gold2); font-size:44px">–</div>
       <div class="ic-sub">⛳ dager · møtet 9. januar 2027</div>
     </div>
+    <div class="roast" id="roast"></div>
     <div class="igrid">
-      <div class="mini"><div class="m-ic">💰</div><div class="m-v">~15k</div><div class="m-l">pr mann</div></div>
-      <div class="mini"><div class="m-ic">📅</div><div class="m-v">Oktober</div><div class="m-l">7 netter</div></div>
-      <div class="mini"><div class="m-ic">🚗</div><div class="m-v">Ingen bil</div><div class="m-l">alle koser seg</div></div>
-      <div class="mini"><div class="m-ic">⛳</div><div class="m-v">Naturbaner</div><div class="m-l">uten hus</div></div>
+      <div class="mini"><div class="m-ic">🏌️</div><div class="m-v" id="tileDays">–</div><div class="m-l">dager å øve</div></div>
+      <div class="mini"><div class="m-ic">🔥</div><div class="m-v" id="tileForm">–</div><div class="m-l">din form</div></div>
+      <div class="mini"><div class="m-ic">👑</div><div class="m-v" id="tileLead">–</div><div class="m-l">i tet</div></div>
+      <div class="mini" id="tileLogg" style="cursor:pointer"><div class="m-ic">⛳</div><div class="m-v">Logg</div><div class="m-l">øvingsrunde</div></div>
     </div>
     <div class="sec-h"><div class="t">Gjengen</div><div class="s">4 mann</div></div>
     <div class="crew" id="crew"></div>
@@ -376,6 +405,65 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
     </div>
   </section>
 
+  <!-- MER -->
+  <section class="screen" id="screen-mer">
+    <div class="hdr"><div class="brand"><div class="b1">Bogey's &amp; Slice</div><div class="b2">Mer</div></div></div>
+    <div class="pad"><div class="mergrid">
+      <button class="merbtn" data-go="oppdrag">🕵️<span>Oppdrag</span></button>
+      <button class="merbtn" data-go="achievements">🎖️<span>Achievements</span></button>
+      <button class="merbtn" data-go="prediksjoner">🔮<span>Prediksjoner</span></button>
+      <button class="merbtn" data-go="diskusjon">🗣️<span>Diskusjon</span></button>
+      <button class="merbtn" data-go="bilder">📸<span>Bildevegg</span></button>
+      <button class="merbtn" data-go="huskeliste">✅<span>Huskeliste</span></button>
+      <button class="merbtn" data-go="dokumenter">📄<span>Dokumenter</span></button>
+      <button class="merbtn" data-go="reiseplan">🗺️<span>Reiseplan</span></button>
+      <button class="merbtn" data-go="baneinfo">⛳<span>Baneinfo</span></button>
+      <button class="merbtn" data-go="seremoni">🏆<span>Seremoni</span></button>
+    </div></div>
+  </section>
+
+  <!-- ACHIEVEMENTS -->
+  <section class="screen" id="screen-achievements">
+    <div class="hdr"><div class="brand"><div class="b1">Bogey's &amp; Slice</div><div class="b2">Achievements</div></div></div>
+    <div class="pad"><div id="achList"></div></div>
+  </section>
+
+  <!-- PREDIKSJONER -->
+  <section class="screen" id="screen-prediksjoner">
+    <div class="hdr"><div class="brand"><div class="b1">Bogey's &amp; Slice</div><div class="b2">Prediksjoner</div></div></div>
+    <div class="pad"><button id="nyPred" class="bigbtn">＋ Ny prediksjon</button><div class="sec-h"><div class="t">Tippinger</div></div><div id="predList"></div></div>
+  </section>
+
+  <!-- DISKUSJON -->
+  <section class="screen" id="screen-diskusjon">
+    <div class="hdr"><div class="brand"><div class="b1">Bogey's &amp; Slice</div><div class="b2">Diskusjons-hjørnet</div></div></div>
+    <div class="pad"><button id="nyDisk" class="bigbtn">＋ Ny diskusjon</button><div class="sec-h"><div class="t">Påstander</div></div><div id="diskList"></div></div>
+  </section>
+
+  <!-- HUSKELISTE -->
+  <section class="screen" id="screen-huskeliste">
+    <div class="hdr"><div class="brand"><div class="b1">Bogey's &amp; Slice</div><div class="b2">Huskeliste</div></div></div>
+    <div class="pad"><div class="addrow"><input id="clInput" class="rinput" placeholder="Legg til på lista..."><button id="clAdd" class="cfbtn">+</button></div><div id="clList"></div></div>
+  </section>
+
+  <!-- DOKUMENTER -->
+  <section class="screen" id="screen-dokumenter">
+    <div class="hdr"><div class="brand"><div class="b1">Bogey's &amp; Slice</div><div class="b2">Dokumenter</div></div></div>
+    <div class="pad"><button id="docAdd" class="bigbtn">＋ Legg til dokument</button><div class="sec-h"><div class="t">Bookinger, pass, tee-times</div></div><div id="docList"></div></div>
+  </section>
+
+  <!-- REISEPLAN -->
+  <section class="screen" id="screen-reiseplan">
+    <div class="hdr"><div class="brand"><div class="b1">Bogey's &amp; Slice</div><div class="b2">Reiseplan</div></div></div>
+    <div class="soon"><div class="ic">🗺️</div><div class="t">Reiseplanen kommer</div><div class="s">Fylles ut dag-for-dag når destinasjonen er valgt 9. januar.</div></div>
+  </section>
+
+  <!-- BANEINFO -->
+  <section class="screen" id="screen-baneinfo">
+    <div class="hdr"><div class="brand"><div class="b1">Bogey's &amp; Slice</div><div class="b2">Baneinfo</div></div></div>
+    <div class="soon"><div class="ic">⛳</div><div class="t">Baneinfo kommer</div><div class="s">Baner, kart og lokale regler legges inn når vi vet hvor turen går.</div></div>
+  </section>
+
 </div>
 
 <div id="botSheet" class="sheet hide">
@@ -426,8 +514,7 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
   <div class="tab" data-scr="laget"><span class="i">🏆</span>Laget</div>
   <div class="tab" data-scr="runder"><span class="i">⛳</span>Runder</div>
   <div class="tab" data-scr="boter"><span class="i">💰</span>Bøter</div>
-  <div class="tab" data-scr="oppdrag"><span class="i">🕵️</span>Oppdrag</div>
-  <div class="tab" data-scr="bilder"><span class="i">📸</span>Bilder</div>
+  <div class="tab" data-scr="mer"><span class="i">☰</span>Mer</div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -458,6 +545,8 @@ function showScreen(name){
   document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('on', s.id==='screen-'+name);});
   document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on', t.dataset.scr===name);});
   if(name==='seremoni' && typeof renderSeremoni==='function')renderSeremoni();
+  if(name==='achievements' && typeof renderAchievements==='function')renderAchievements();
+  if(name==='basecamp'){ if(typeof renderBasecampStats==='function')renderBasecampStats(); if(typeof renderRoast==='function')renderRoast(); }
   window.scrollTo(0,0);
 }
 document.getElementById('tabbar').addEventListener('click',function(e){var t=e.target.closest('.tab'); if(t)showScreen(t.dataset.scr);});
@@ -839,6 +928,109 @@ function renderSeremoni(){
     return '<div class="award"><div class="aw-ic">'+a.ic+'</div><div class="aw-mid"><div class="aw-title">'+esc(a.t)+'</div><div class="aw-sub">'+esc(a.s)+'</div></div>'+right+'</div>';
   }).join('');
 }
+
+/* ===== Mer-meny + Basecamp-stats + roast ===== */
+document.querySelectorAll('.merbtn').forEach(function(b){b.addEventListener('click',function(){showScreen(b.dataset.go);});});
+(function(){var tl=document.getElementById('tileLogg'); if(tl)tl.addEventListener('click',function(){showScreen('runder');});})();
+function renderBasecampStats(){
+  var d=Math.max(0,Math.ceil((new Date('2027-10-06T00:00:00')-new Date())/86400000));
+  var td=document.getElementById('tileDays'); if(td)td.textContent=d;
+  var me=players.find(function(x){return x.id===ME;});
+  var tf=document.getElementById('tileForm'); if(tf)tf.textContent= me? ('Lvl '+levelFromXp(Number(me.xp)||0)) : '–';
+  var lead=players.slice().sort(function(a,b){return Number(b.xp)-Number(a.xp);})[0];
+  var tl=document.getElementById('tileLead'); if(tl)tl.textContent=(lead&&Number(lead.xp)>0)?lead.name:'–';
+}
+var ROASTS=[
+ 'Kom deg ut på banen og øv til tidenes tur! 🔥',
+ 'En runde i dag = XP i morgen. Ingen unnskyldninger. 🏌️',
+ 'Driveren ruster ikke av seg selv. Ut og sving!',
+ 'Den som øver minst, betaler mest i bøter. 😏',
+ 'Tidenes golftur bygges én øvingsrunde av gangen.',
+ 'Marius sjekker AI-en – du kan jo faktisk bare øve. 🤫',
+ 'Eirik driver 300. Hva gjør du i dag?',
+ 'Logg en runde, klatre i ligaen, knus gjengen. 🏆',
+ 'Formen kommer ikke av seg selv – men bøtene gjør det. 💰'
+];
+function renderRoast(){ var r=document.getElementById('roast'); if(!r)return; var i=(new Date().getDate()+(ME?ME.length:0))%ROASTS.length; r.innerHTML='<b>Caddy:</b> '+esc(ROASTS[i]); }
+
+/* ===== Achievements ===== */
+function renderAchievements(){
+  var al=document.getElementById('achList'); if(!al)return;
+  var sf={},bd={},bc={},botc={},miss={};
+  players.forEach(function(p){sf[p.id]=0;bd[p.id]=0;bc[p.id]=0;botc[p.id]=0;miss[p.id]=0;});
+  (roundData||[]).forEach(function(r){ if(r.type==='prestasjon'&&r.data&&r.data.scores){Object.keys(r.data.scores).forEach(function(id){var s=r.data.scores[id]||{}; bd[id]=(bd[id]||0)+(s.birdies||0); sf[id]=(sf[id]||0)+(s.stableford||0);});} else if(r.type==='bigcaddy'&&r.data){var w=r.data.winner;((w==='A'?r.data.teamA:r.data.teamB)||[]).forEach(function(id){bc[id]=(bc[id]||0)+1;});} });
+  (botData||[]).forEach(function(b){ if(b.status==='bekreftet')botc[b.player_id]=(botc[b.player_id]||0)+1; });
+  (missionData||[]).forEach(function(m){ if(m.status==='ferdig'&&m.result==='klart')miss[m.player_id]=(miss[m.player_id]||0)+1; });
+  function defs(p){ var lvl=levelFromXp(Number(p.xp)); return [
+    {i:'🏌️',t:'Første runde',ok:sf[p.id]>0},{i:'🐦',t:'Første birdie',ok:bd[p.id]>0},{i:'🎯',t:'5 birdies',ok:bd[p.id]>=5},
+    {i:'🃏',t:'Big Caddy-seier',ok:bc[p.id]>0},{i:'💰',t:'Første bot',ok:botc[p.id]>0},{i:'🤡',t:'5 bøter',ok:botc[p.id]>=5},
+    {i:'🕵️',t:'Oppdrag klart',ok:miss[p.id]>0},{i:'⭐',t:'Level 5',ok:lvl>=5},{i:'🔥',t:'Level 10',ok:lvl>=10},{i:'👑',t:'Level 20',ok:lvl>=20}
+  ]; }
+  al.innerHTML=players.map(function(p){
+    var badges=defs(p).map(function(b){return '<div class="badge2'+(b.ok?' on':'')+'"><div class="b2i">'+b.i+'</div><div class="b2t">'+esc(b.t)+'</div></div>';}).join('');
+    return '<div class="achcard"><div class="achhead"><img src="'+p.img+'" style="object-position:'+p.op+'" alt=""><div class="achname">'+esc(p.name)+'<small>Lvl '+levelFromXp(Number(p.xp))+'</small></div></div><div class="badge2row">'+badges+'</div></div>';
+  }).join('');
+}
+
+/* ===== Huskeliste ===== */
+var clListEl=document.getElementById('clList'), clData=[];
+function loadCl(){ if(!sb)return; sb.from('checklist').select('*').then(function(res){ if(res&&res.data){clData=res.data; renderCl();} }); }
+function renderCl(){ var rows=clData.slice().sort(function(a,b){return (a.done-b.done)||(new Date(a.created_at)-new Date(b.created_at));});
+  clListEl.innerHTML = rows.length? rows.map(function(c){ return '<div class="clrow'+(c.done?' done':'')+'" data-id="'+esc(c.id)+'"><div class="clcheck">'+(c.done?'✓':'')+'</div><div class="cltext">'+esc(c.text)+'</div><button class="clx" data-del="'+esc(c.id)+'">✕</button></div>'; }).join('') : '<div class="emptym">Tom liste. Legg til noe! ✅</div>';
+}
+document.getElementById('clAdd').addEventListener('click',function(){ var i=document.getElementById('clInput'); var t=(i.value||'').trim(); if(!t||!sb)return; sb.from('checklist').insert({text:t}).then(function(){},function(){}); i.value=''; });
+clListEl.addEventListener('click',function(e){ var del=e.target.closest('[data-del]'); if(del){ sb.from('checklist').delete().eq('id',del.dataset.del).then(function(){},function(){}); return; } var row=e.target.closest('.clrow'); if(row){ var id=row.dataset.id; var c=clData.find(function(x){return String(x.id)===id;}); if(c) sb.from('checklist').update({done:!c.done,done_by:ME}).eq('id',id).then(function(){},function(){}); } });
+if(sb){ loadCl(); sb.channel('cl-rt').on('postgres_changes',{event:'*',schema:'public',table:'checklist'},function(){loadCl();}).subscribe(); }
+
+/* ===== Dokumenter ===== */
+var docListEl=document.getElementById('docList'), docData=[];
+function loadDoc(){ if(!sb)return; sb.from('documents').select('*').then(function(res){ if(res&&res.data){docData=res.data; renderDoc();} }); }
+function renderDoc(){ var rows=docData.slice().sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);});
+  docListEl.innerHTML = rows.length? rows.map(function(d){ var link=(d.url&&d.url.indexOf('https://')===0)? '<a href="'+esc(d.url)+'" target="_blank" rel="noopener" class="doclink">Åpne ↗</a>':''; return '<div class="rcard"><div class="rt"><b style="color:var(--cream)">'+esc(d.title)+'</b><button class="clx" data-del="'+esc(d.id)+'">✕</button></div>'+(d.note?'<div class="msub">'+esc(d.note)+'</div>':'')+link+'</div>'; }).join('') : '<div class="emptym">Ingen dokumenter enda. 📄</div>';
+}
+document.getElementById('docAdd').addEventListener('click',function(){ if(!sb)return; var title=prompt('Tittel på dokumentet?'); if(!title)return; var url=prompt('Lenke (valgfritt, må starte med https://)')||''; var note=prompt('Notat (valgfritt)')||''; sb.from('documents').insert({title:title,url:url,note:note}).then(function(){},function(){}); });
+docListEl.addEventListener('click',function(e){ var del=e.target.closest('[data-del]'); if(del){ sb.from('documents').delete().eq('id',del.dataset.del).then(function(){},function(){}); } });
+if(sb){ loadDoc(); sb.channel('doc-rt').on('postgres_changes',{event:'*',schema:'public',table:'documents'},function(){loadDoc();}).subscribe(); }
+
+/* ===== Prediksjoner ===== */
+var predListEl=document.getElementById('predList'), predData=[];
+function loadPred(){ if(!sb)return; sb.from('predictions').select('*').then(function(res){ if(res&&res.data){predData=res.data; renderPred();} }); }
+function renderPred(){ var rows=predData.slice().sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);});
+  predListEl.innerHTML = rows.length? rows.map(function(p){
+    var picks=p.picks||{}; var myPick=ME?picks[ME]:null;
+    var chips=players.map(function(pl){ var cnt=Object.keys(picks).filter(function(k){return picks[k]===pl.id;}).length; var sel=myPick===pl.id; return '<button class="predchip'+(sel?' sel':'')+(p.resolved?' lock':'')+'" data-pid="'+pl.id+'" data-id="'+esc(p.id)+'">'+esc(pl.name)+(cnt?' ·'+cnt:'')+'</button>'; }).join('');
+    var ans = p.resolved? '<div class="msub">✅ Fasit: <b style="color:var(--gold2)">'+esc(nameOf(p.answer))+'</b> (riktige fikk +15 XP)</div>' : (p.created_by===ME? '<div class="predfasit"><span class="msub">Sett fasit:</span>'+players.map(function(pl){return '<button class="predans" data-ans="'+pl.id+'" data-id="'+esc(p.id)+'">'+esc(pl.name)+'</button>';}).join('')+'</div>':'');
+    return '<div class="rcard"><div class="rsum"><b>'+esc(p.text)+'</b></div><div class="predchips">'+chips+'</div>'+ans+'</div>';
+  }).join('') : '<div class="emptym">Ingen prediksjoner enda. Lag den første! 🔮</div>';
+}
+document.getElementById('nyPred').addEventListener('click',function(){ if(!sb)return; var t=prompt('Hva skal tippes? (f.eks. «Hvem får flest bøter på turen?»)'); if(!t)return; sb.from('predictions').insert({text:t,created_by:ME,picks:{}}).then(function(){},function(){}); });
+predListEl.addEventListener('click',function(e){
+  var chip=e.target.closest('.predchip'); if(chip && !chip.classList.contains('lock') && ME){ var id=chip.dataset.id; var p=predData.find(function(x){return String(x.id)===id;}); if(!p||p.resolved)return; var picks=Object.assign({},p.picks||{}); picks[ME]=chip.dataset.pid; sb.from('predictions').update({picks:picks}).eq('id',id).then(function(){},function(){}); return; }
+  var ans=e.target.closest('.predans'); if(ans){ var id2=ans.dataset.id; var p2=predData.find(function(x){return String(x.id)===id2;}); if(!p2||p2.resolved)return; var answer=ans.dataset.ans; sb.from('predictions').update({answer:answer,resolved:true}).eq('id',id2).then(function(){},function(){}); var picks2=p2.picks||{}; Object.keys(picks2).forEach(function(voter){ if(picks2[voter]===answer) applyXp(voter,15); }); }
+});
+if(sb){ loadPred(); sb.channel('pred-rt').on('postgres_changes',{event:'*',schema:'public',table:'predictions'},function(){loadPred();}).subscribe(); }
+
+/* ===== Diskusjons-hjørnet ===== */
+var diskListEl=document.getElementById('diskList'), diskData=[];
+function loadDisk(){ if(!sb)return; sb.from('discussions').select('*').then(function(res){ if(res&&res.data){diskData=res.data; renderDisk();} }); }
+function renderDisk(){ var rows=diskData.slice().sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);});
+  diskListEl.innerHTML = rows.length? rows.map(function(d){
+    var votes=d.votes||{}; var myVote=ME?votes[ME]:null; var tally={}; Object.keys(votes).forEach(function(k){tally[votes[k]]=(tally[votes[k]]||0)+1;});
+    var chips=players.map(function(pl){ var sel=myVote===pl.id; var c=tally[pl.id]||0; return '<button class="predchip'+(sel?' sel':'')+'" data-pid="'+pl.id+'" data-id="'+esc(d.id)+'">'+esc(pl.name)+(c?' ·'+c:'')+'</button>'; }).join('');
+    var lead=null; Object.keys(tally).forEach(function(k){if(lead===null||tally[k]>tally[lead])lead=k;});
+    var leadtxt=lead?'<div class="msub">Leder: <b style="color:var(--gold2)">'+esc(nameOf(lead))+'</b></div>':'';
+    var mine=(d.created_by===ME);
+    return '<div class="rcard"><div class="rsum"><b>'+esc(d.text)+'</b></div><div class="msub">Hvem har rett?</div><div class="predchips">'+chips+'</div>'+leadtxt+(mine?'<button class="clx" data-del="'+esc(d.id)+'" style="margin-top:8px">slett</button>':'')+'</div>';
+  }).join('') : '<div class="emptym">Ingen diskusjoner enda. Start en krangel! 🗣️</div>';
+}
+document.getElementById('nyDisk').addEventListener('click',function(){ if(!sb)return; var t=prompt('Hva er påstanden/diskusjonen?'); if(!t)return; sb.from('discussions').insert({text:t,created_by:ME,votes:{}}).then(function(){},function(){}); });
+diskListEl.addEventListener('click',function(e){
+  var del=e.target.closest('[data-del]'); if(del){ sb.from('discussions').delete().eq('id',del.dataset.del).then(function(){},function(){}); return; }
+  var chip=e.target.closest('.predchip'); if(chip && ME){ var id=chip.dataset.id; var d=diskData.find(function(x){return String(x.id)===id;}); if(!d)return; var votes=Object.assign({},d.votes||{}); votes[ME]=chip.dataset.pid; sb.from('discussions').update({votes:votes}).eq('id',id).then(function(){},function(){}); }
+});
+if(sb){ loadDisk(); sb.channel('disk-rt').on('postgres_changes',{event:'*',schema:'public',table:'discussions'},function(){loadDisk();}).subscribe(); }
+
+renderBasecampStats(); renderRoast();
 </script>
 </body>
 </html>
