@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bogey's & Slice – Hub</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;0,900;1,600&family=Inter:wght@400;500;600;700&display=swap');
+:root{
+  --bg:#07110c; --felt:#0e2117; --gold:#d4af37; --gold2:#f3dd94; --goldlo:#9a7d2e;
+  --cream:#f1e9d4; --wine:#9c5555; --text:#ece6d2; --muted:#9a9478; --card1:#143025; --card2:#0c1d14;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:radial-gradient(1000px 560px at 50% -10%, rgba(212,175,55,.12), transparent 60%),
+  radial-gradient(800px 600px at 100% 100%, rgba(20,48,37,.9), transparent 60%), linear-gradient(180deg,var(--felt),var(--bg));
+  color:var(--text); font-family:'Inter',system-ui,sans-serif; overflow-x:hidden; min-height:100%; display:flex; justify-content:center}
+body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2; background:radial-gradient(circle at 50% 40%, transparent 55%, rgba(0,0,0,.45) 100%)}
+#fx{position:fixed; inset:0; z-index:40; pointer-events:none}
+.wrap{width:100%; max-width:460px; min-height:100vh; padding:0 0 100px; position:relative; z-index:3}
+.pad{padding:0 18px}
+.wrap.shake{animation:shake .4s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{30%,70%{transform:translateX(-3px)}40%,60%{transform:translateX(3px)}}
+.screen{display:none} .screen.on{display:block; animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* compact header */
+.hdr{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:20px 18px 12px; border-bottom:1px solid rgba(212,175,55,.22)}
+.brand .b1{font-family:'Playfair Display',serif; font-weight:900; font-size:20px; line-height:1;
+  background:linear-gradient(180deg,var(--gold2),var(--gold) 55%,var(--goldlo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand .b2{font-size:9px; color:var(--muted); letter-spacing:5px; margin-top:4px; text-transform:uppercase}
+.count{text-align:right}.count .num{font-family:'Playfair Display',serif; font-weight:800; font-size:20px; color:var(--gold2)}
+.count .lab{font-size:8px; letter-spacing:3px; color:var(--muted); text-transform:uppercase}
+
+/* HERO (basecamp) */
+.hero{position:relative; height:290px; background:url('basecamp_hero.jpg') center 30%/cover; display:flex; align-items:flex-end}
+.hero-ov{position:absolute; inset:0; background:linear-gradient(180deg, rgba(7,17,12,.35) 0%, rgba(7,17,12,.2) 40%, rgba(7,17,12,.95) 100%)}
+.hero-in{position:relative; z-index:2; padding:20px 18px 18px; width:100%; text-align:center}
+.hero-brand{font-family:'Playfair Display',serif; font-weight:900; font-size:30px; letter-spacing:1px;
+  background:linear-gradient(180deg,var(--gold2),var(--gold) 60%,var(--goldlo));-webkit-background-clip:text;background-clip:text;color:transparent; filter:drop-shadow(0 2px 10px rgba(0,0,0,.6))}
+.hero-sub{font-size:10px; letter-spacing:6px; color:var(--cream); text-transform:uppercase; margin-top:2px}
+.cd{margin-top:14px}
+.cd-num{font-family:'Playfair Display',serif; font-weight:900; font-size:46px; color:var(--gold2); line-height:1; filter:drop-shadow(0 2px 8px rgba(0,0,0,.5))}
+.cd-lab{font-size:10px; letter-spacing:3px; color:var(--muted); text-transform:uppercase; margin-top:2px}
+
+.sec-h{display:flex; align-items:baseline; justify-content:space-between; margin:20px 18px 10px}
+.sec-h .t{font-family:'Playfair Display',serif; font-weight:800; font-size:19px; color:var(--cream)}
+.sec-h .s{font-size:11px; color:var(--muted); letter-spacing:1px}
+
+/* info cards */
+.dest{margin:18px; padding:16px; border-radius:12px; text-align:center;
+  background:linear-gradient(160deg, rgba(212,175,55,.1), rgba(7,17,12,.3)); border:1px solid rgba(212,175,55,.3)}
+.dest .ic-lab{font-size:10px; letter-spacing:3px; color:var(--muted); text-transform:uppercase}
+.dest .ic-val{font-family:'Playfair Display',serif; font-weight:800; font-size:23px; color:var(--cream); margin:4px 0}
+.dest .ic-sub{font-size:12px; color:var(--gold2)}
+.igrid{display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 18px}
+.mini{padding:14px; border-radius:11px; text-align:center; background:rgba(212,175,55,.05); border:1px solid rgba(212,175,55,.18)}
+.mini .m-ic{font-size:20px} .mini .m-v{font-family:'Playfair Display',serif; font-weight:800; font-size:17px; color:var(--cream); margin-top:4px}
+.mini .m-l{font-size:10px; color:var(--muted); letter-spacing:.5px}
+.crew{display:flex; gap:10px; padding:0 18px; justify-content:space-between}
+.cm{flex:1; text-align:center}
+.cm img{width:100%; aspect-ratio:1; object-fit:cover; border-radius:50%; border:1.5px solid var(--gold); box-shadow:0 0 14px rgba(212,175,55,.2)}
+.cm span{display:block; font-size:11px; color:var(--cream); margin-top:5px; font-weight:600}
+.quick{display:flex; gap:10px; padding:0 18px; flex-wrap:wrap}
+.quick button{flex:1; min-width:90px; padding:14px 8px; border:1px solid rgba(212,175,55,.3); border-radius:11px; cursor:pointer;
+  background:rgba(212,175,55,.05); color:var(--cream); font-family:'Inter'; font-weight:600; font-size:13px}
+.quick button:active{transform:scale(.97)}
+
+/* CAROUSEL + CARD */
+.carousel{display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; padding:4px 18px 10px; -webkit-overflow-scrolling:touch}
+.carousel::-webkit-scrollbar{display:none}
+.card{scroll-snap-align:center; flex:0 0 300px; position:relative; height:470px; border-radius:16px;
+  background:linear-gradient(160deg,var(--card1),var(--card2)); border:1px solid var(--goldlo);
+  box-shadow:0 0 0 1px rgba(212,175,55,.35) inset, 0 0 0 6px rgba(7,17,12,.6), 0 0 0 7px rgba(212,175,55,.22), 0 22px 55px rgba(0,0,0,.6);
+  transform-style:preserve-3d; transition:transform .15s ease; cursor:pointer; padding:18px 16px; overflow:hidden}
+.card::before{content:""; position:absolute; top:-60%; left:-40%; width:60%; height:220%;
+  background:linear-gradient(90deg,transparent,rgba(243,221,148,.14),transparent); transform:rotate(18deg); animation:sheen 7s linear infinite}
+@keyframes sheen{0%{left:-45%}55%,100%{left:135%}}
+.fil{position:absolute; width:28px; height:28px; border:1.5px solid rgba(212,175,55,.5)}
+.ftl{top:12px;left:12px;border-right:0;border-bottom:0}.ftr{top:12px;right:12px;border-left:0;border-bottom:0}
+.fbl{bottom:12px;left:12px;border-right:0;border-top:0}.fbr{bottom:12px;right:12px;border-left:0;border-top:0}
+.crest{text-align:center; margin-bottom:2px}
+.crest .mono{font-family:'Playfair Display',serif; font-weight:800; font-size:12px; letter-spacing:4px; color:var(--gold)}
+.crest .sub{font-size:8px; letter-spacing:3px; color:var(--muted); text-transform:uppercase}
+.chead{display:flex; justify-content:space-between; align-items:center}
+.lvlbox{text-align:center; line-height:1}
+.lvlbox .l1{font-size:9px; letter-spacing:3px; color:var(--muted); text-transform:uppercase}
+.lvlbox .lv{font-family:'Playfair Display',serif; font-weight:900; font-size:46px; color:var(--gold2); transition:transform .2s}
+.lvlbox.pop .lv{transform:scale(1.3)}
+.pos{font-family:'Playfair Display',serif; font-style:italic; font-size:12px; color:var(--cream)}
+.rating{width:54px; height:54px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:radial-gradient(circle at 50% 35%, rgba(212,175,55,.25), rgba(7,17,12,.5)); border:1.5px solid var(--gold)}
+.rating .o1{font-size:7px; letter-spacing:1px; color:var(--muted)} .rating .ov{font-family:'Playfair Display',serif; font-weight:800; font-size:20px; color:var(--gold2)}
+.portrait{width:140px; height:166px; margin:6px auto 2px; border-radius:12px; overflow:hidden; position:relative;
+  border:2px solid var(--gold); box-shadow:0 0 0 5px rgba(7,17,12,.6), 0 0 22px rgba(212,175,55,.3)}
+.portrait img{width:100%; height:100%; object-fit:cover; display:block; transition:opacity .35s}
+.portrait::after{content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 58%, rgba(7,17,12,.5))}
+.portrait.lit{border-color:#ffb24a; animation:glow 2.2s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 0 5px rgba(7,17,12,.6), 0 0 22px rgba(255,140,40,.6), 0 0 44px rgba(255,90,20,.3)}50%{box-shadow:0 0 0 5px rgba(7,17,12,.6), 0 0 30px rgba(255,150,50,.9), 0 0 60px rgba(255,90,20,.5)}}
+.portrait.lit::after{background:linear-gradient(180deg,transparent 62%, rgba(40,10,0,.45))}
+.flamebadge{position:absolute; top:5px; right:6px; font-size:18px; z-index:2; filter:drop-shadow(0 0 6px rgba(255,140,40,.9))}
+.name{text-align:center; font-family:'Playfair Display',serif; font-weight:800; font-size:25px; letter-spacing:2px; margin:6px 0 1px; color:var(--cream)}
+.flair{text-align:center; font-size:10.5px; color:var(--muted); margin-bottom:8px}
+.stats{display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px 0; padding-top:9px; border-top:1px solid rgba(212,175,55,.22)}
+.stat{text-align:center; position:relative}
+.stat:not(:nth-child(3n))::after{content:""; position:absolute; right:0; top:14%; height:72%; width:1px; background:rgba(212,175,55,.16)}
+.stat .sv{font-family:'Playfair Display',serif; font-weight:800; font-size:18px; color:var(--text)}
+.stat .sl{font-size:8.5px; letter-spacing:.5px; color:var(--muted); text-transform:uppercase}
+.stat.hl .sv{color:var(--gold2)} .stat.joke .sv{color:var(--wine)}
+.cardbtn{width:100%; margin-top:12px; padding:12px; border:0; border-radius:9px; cursor:pointer;
+  font-family:'Playfair Display',serif; font-weight:800; font-size:13px; letter-spacing:.5px; color:#1a1206;
+  background:linear-gradient(180deg,var(--gold2),var(--gold) 60%,var(--goldlo)); box-shadow:0 0 0 1px rgba(243,221,148,.5) inset; transition:transform .1s}
+.cardbtn:active{transform:scale(.97)}
+.xprow{margin-top:10px}
+.xplab{display:flex; justify-content:space-between; font-size:9px; color:var(--muted); letter-spacing:1px; margin-bottom:5px; text-transform:uppercase}
+.bar{height:8px; border-radius:5px; background:rgba(0,0,0,.35); border:1px solid rgba(212,175,55,.3); overflow:hidden}
+.fill{height:100%; width:0; border-radius:5px; background:linear-gradient(90deg,var(--goldlo),var(--gold),var(--gold2)); box-shadow:0 0 10px rgba(212,175,55,.5); transition:width .7s cubic-bezier(.22,1,.36,1)}
+.swipehint{text-align:center; font-size:10px; color:var(--muted); letter-spacing:1px; margin-top:2px}
+
+/* OOM */
+.oom{display:flex; flex-direction:column; gap:8px}
+.oom-row{display:flex; align-items:center; gap:12px; padding:10px 12px; border-radius:10px; background:rgba(212,175,55,.05); border:1px solid rgba(212,175,55,.18); transition:background .3s}
+.oom-row.lead{background:linear-gradient(90deg,rgba(212,175,55,.16),rgba(212,175,55,.04)); border-color:rgba(212,175,55,.5)}
+.oom-rank{font-family:'Playfair Display',serif; font-weight:900; font-size:19px; width:22px; text-align:center}
+.oom-av{width:40px; height:40px; border-radius:50%; object-fit:cover; border:1.5px solid var(--gold)}
+.oom-name{flex:1; font-weight:600; font-size:15px} .oom-name small{display:block; color:var(--muted); font-weight:500; font-size:10.5px}
+.oom-lv{font-family:'Playfair Display',serif; font-weight:800; color:var(--cream); font-size:15px; text-align:right}
+.oom-lv small{display:block; color:var(--muted); font-size:10px; font-weight:500}
+
+/* placeholder */
+.soon{text-align:center; padding:90px 30px}
+.soon .ic{font-size:50px; filter:grayscale(.2)} .soon .t{font-family:'Playfair Display',serif; font-weight:800; font-size:22px; color:var(--cream); margin:14px 0 6px}
+.soon .s{font-size:13px; color:var(--muted); line-height:1.5}
+
+/* LOGIN */
+.login{position:fixed; inset:0; z-index:60; background:linear-gradient(180deg,#0e2117,#07110c); display:flex; align-items:center; justify-content:center; padding:24px}
+.login.hide{display:none}
+.login-card{width:100%; max-width:360px; text-align:center}
+.login-brand{font-family:'Playfair Display',serif; font-weight:900; font-size:30px; background:linear-gradient(180deg,var(--gold2),var(--gold),var(--goldlo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.login-sub{color:var(--cream); margin:8px 0 22px; letter-spacing:2px; text-transform:uppercase; font-size:12px}
+.login-pick{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+.lp{padding:16px; border-radius:12px; background:rgba(212,175,55,.06); border:1px solid rgba(212,175,55,.3); cursor:pointer}
+.lp img{width:64px; height:64px; border-radius:50%; object-fit:cover; border:1.5px solid var(--gold)}
+.lp span{display:block; margin-top:8px; color:var(--cream); font-weight:600}
+.login-pin input{width:170px; text-align:center; letter-spacing:10px; font-size:26px; padding:12px; border-radius:10px; border:1px solid rgba(212,175,55,.4); background:rgba(0,0,0,.3); color:var(--cream)}
+.pin-msg{font-size:12px; color:var(--muted); margin:12px 0; min-height:16px}
+#pinBtn{padding:12px 28px; border:0; border-radius:10px; font-family:'Playfair Display',serif; font-weight:800; color:#1a1206; background:linear-gradient(180deg,var(--gold2),var(--gold),var(--goldlo)); cursor:pointer}
+.pin-back{margin-top:16px; color:var(--muted); font-size:13px; cursor:pointer}
+.metag{text-align:center; color:var(--muted); font-size:12px; padding:22px 0 8px; cursor:pointer}
+
+/* BANNER + TABBAR */
+.banner{position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; pointer-events:none; opacity:0}
+.banner.show{animation:bIn 1.6s ease forwards}
+@keyframes bIn{0%{opacity:0}15%{opacity:1}75%{opacity:1}100%{opacity:0}}
+.banner .lu{font-family:'Playfair Display',serif; font-weight:900; font-size:40px; letter-spacing:2px; text-align:center;
+  background:linear-gradient(180deg,var(--gold2),var(--gold),var(--goldlo));-webkit-background-clip:text;background-clip:text;color:transparent; filter:drop-shadow(0 2px 14px rgba(212,175,55,.6))}
+.banner .lvn{font-family:'Playfair Display',serif; font-style:italic; font-size:17px; color:var(--cream); text-align:center; margin-top:6px}
+.banner.show .lu{animation:bpop 1.6s cubic-bezier(.2,1.1,.3,1) forwards}
+@keyframes bpop{0%{transform:scale(.5)}20%{transform:scale(1.08)}40%{transform:scale(1)}100%{transform:scale(1.12)}}
+.tabbar{position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:460px; z-index:30;
+  display:flex; justify-content:space-around; padding:11px 8px calc(11px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(7,17,12,.5),rgba(7,17,12,.97)); backdrop-filter:blur(10px); border-top:1px solid rgba(212,175,55,.3)}
+.tab{display:flex; flex-direction:column; align-items:center; gap:3px; font-size:9px; letter-spacing:1px; color:var(--muted); text-transform:uppercase; font-weight:600; cursor:pointer}
+.tab .i{font-size:19px; filter:grayscale(.5) opacity(.65)} .tab.on{color:var(--gold2)} .tab.on .i{filter:none}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div id="login" class="login">
+  <div class="login-card">
+    <div class="login-brand">Bogey's &amp; Slice</div>
+    <div class="login-sub" id="loginSub">Hvem er du?</div>
+    <div class="login-pick" id="loginPick"></div>
+    <div class="login-pin" id="loginPin" style="display:none">
+      <input id="pinInput" type="tel" inputmode="numeric" maxlength="4" placeholder="••••">
+      <div class="pin-msg" id="pinMsg"></div>
+      <button id="pinBtn">Logg inn</button>
+      <div class="pin-back" id="pinBack">← tilbake</div>
+    </div>
+  </div>
+</div>
+<div class="wrap" id="wrap">
+
+  <!-- BASECAMP -->
+  <section class="screen on" id="screen-basecamp">
+    <div class="hero">
+      <div class="hero-ov"></div>
+      <div class="hero-in">
+        <div class="hero-brand">Bogey's &amp; Slice</div>
+        <div class="hero-sub">Golftur 2027</div>
+        <div class="cd"><div class="cd-num" id="cdDays">–</div><div class="cd-lab">dager til avreise</div></div>
+      </div>
+    </div>
+    <div class="dest">
+      <div class="ic-lab">Destinasjon avgjøres om</div>
+      <div class="ic-val" id="destDays" style="color:var(--gold2); font-size:44px">–</div>
+      <div class="ic-sub">⛳ dager · møtet 9. januar 2027</div>
+    </div>
+    <div class="igrid">
+      <div class="mini"><div class="m-ic">💰</div><div class="m-v">~15k</div><div class="m-l">pr mann</div></div>
+      <div class="mini"><div class="m-ic">📅</div><div class="m-v">Oktober</div><div class="m-l">7 netter</div></div>
+      <div class="mini"><div class="m-ic">🚗</div><div class="m-v">Ingen bil</div><div class="m-l">alle koser seg</div></div>
+      <div class="mini"><div class="m-ic">⛳</div><div class="m-v">Naturbaner</div><div class="m-l">uten hus</div></div>
+    </div>
+    <div class="sec-h"><div class="t">Gjengen</div><div class="s">4 mann</div></div>
+    <div class="crew" id="crew"></div>
+    <div class="sec-h"><div class="t">Snarveier</div></div>
+    <div class="quick">
+      <button data-go="laget">🏆 Laget</button>
+      <button data-go="boter">💰 Bøter</button>
+      <button data-go="bilder">📸 Bilder</button>
+    </div>
+    <div class="metag" id="meTag"></div>
+  </section>
+
+  <!-- LAGET -->
+  <section class="screen" id="screen-laget">
+    <div class="hdr"><div class="brand"><div class="b1">Bogey's &amp; Slice</div><div class="b2">Laget</div></div>
+      <div class="count"><div class="num" id="cdDays2">–</div><div class="lab">dager igjen</div></div></div>
+    <div class="sec-h"><div class="t">Laget</div><div class="s">sveip →</div></div>
+    <div class="carousel" id="carousel"></div>
+    <div class="swipehint">Trykk «Fullfør oppdrag» for å levle opp</div>
+    <div class="sec-h"><div class="t">Order of Merit</div><div class="s">2027</div></div>
+    <div class="pad"><div class="oom" id="oom"></div></div>
+  </section>
+
+  <!-- BØTER -->
+  <section class="screen" id="screen-boter">
+    <div class="hdr"><div class="brand"><div class="b1">Bogey's &amp; Slice</div><div class="b2">Bøtekasse</div></div></div>
+    <div class="soon"><div class="ic">💰</div><div class="t">Bøtekassa kommer</div><div class="s">Reisetilpasset bøtekatalog med demokratisk bekreftelse og oppgjør på avslutningskvelden.</div></div>
+  </section>
+
+  <!-- BILDER -->
+  <section class="screen" id="screen-bilder">
+    <div class="hdr"><div class="brand"><div class="b1">Bogey's &amp; Slice</div><div class="b2">Bildevegg</div></div></div>
+    <div class="soon"><div class="ic">📸</div><div class="t">Bildeveggen kommer</div><div class="s">Johannes' domene – alle laster opp fra mobil underveis på turen.</div></div>
+  </section>
+
+</div>
+
+<div class="banner" id="banner"><div><div class="lu">LEVEL UP</div><div class="lvn" id="bannerlv"></div></div></div>
+
+<div class="tabbar" id="tabbar">
+  <div class="tab on" data-scr="basecamp"><span class="i">🏕️</span>Basecamp</div>
+  <div class="tab" data-scr="laget"><span class="i">🏆</span>Laget</div>
+  <div class="tab" data-scr="boter"><span class="i">💰</span>Bøter</div>
+  <div class="tab" data-scr="bilder"><span class="i">📸</span>Bilder</div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+var G=window.gsap||null;
+var SB_URL='https://fnaowovacxefntvbafox.supabase.co', SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZuYW93b3ZhY3hlZm50dmJhZm94Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwNzk3MTUsImV4cCI6MjExMTY1NTcxNX0.HfdmY59W8ItpwNE3nrowJkcLLLtm8OcRqi7FtyVwB1Q';
+var sb=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SB_URL,SB_KEY):null;
+var ME=null; try{ME=localStorage.getItem('bs_me');}catch(e){}
+var days=Math.max(0,Math.ceil((new Date('2027-10-06T00:00:00')-new Date())/86400000));
+document.getElementById('cdDays').textContent=days;
+document.getElementById('cdDays2').textContent=days;
+document.getElementById('destDays').textContent=Math.max(0,Math.ceil((new Date('2027-01-09T00:00:00')-new Date())/86400000));
+
+var players=[
+ {id:'marius',name:'Marius',cls:'Orakelet',lvl:6,ovr:78,xp:.82,flair:'«La meg sjekka AI» · Hundvåg',img:'marius.jpg',op:'50% 30%',
+  stats:[['Driv',70],['Jern',71],['Nær',73],['Putt',74,'hl'],['Hode',66],['Unnskyld',99,'joke']]},
+ {id:'eirik',name:'Eirik',cls:'Kraftkolossen',lvl:7,ovr:80,xp:.40,flair:'Logistikk-general · 300m',img:'eirik.jpg',op:'50% 26%',
+  stats:[['Driv',88,'hl'],['Jern',75],['Nær',70],['Putt',69],['Hode',73],['Vin',95,'joke']]},
+ {id:'johannes',name:'Johannes',cls:'Snik-strategen',lvl:5,ovr:76,xp:.60,flair:'Grunder · husfotograf',img:'johannes.jpg',op:'50% 32%',imgUp:'johannes_flame.jpg',opUp:'50% 24%',upLvl:7,
+  stats:[['Driv',74],['Jern',77],['Nær',75],['Putt',72],['Hode',80,'hl'],['Klovn',97,'joke']]},
+ {id:'thomas',name:'Thomas',cls:'Vitenskapsmannen',lvl:6,ovr:77,xp:.25,flair:'Bryson-setup · pappa først',img:'thomas.jpg',op:'50% 30%',
+  stats:[['Driv',80,'hl'],['Jern',73],['Nær',71],['Putt',70],['Hode',74],['Diskusjon',99,'joke']]},
+];
+
+/* NAVIGASJON */
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.toggle('on', s.id==='screen-'+name);});
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on', t.dataset.scr===name);});
+  window.scrollTo(0,0);
+}
+document.getElementById('tabbar').addEventListener('click',function(e){var t=e.target.closest('.tab'); if(t)showScreen(t.dataset.scr);});
+document.querySelectorAll('.quick button').forEach(function(b){b.addEventListener('click',function(){showScreen(b.dataset.go);});});
+
+/* CREW på basecamp */
+document.getElementById('crew').innerHTML=players.map(function(p){
+  return '<div class="cm"><img src="'+p.img+'" style="object-position:'+p.op+'" alt=""><span>'+p.name+'</span></div>';
+}).join('');
+
+/* KORT */
+var carousel=document.getElementById('carousel'), oom=document.getElementById('oom'),
+    wrap=document.getElementById('wrap'), banner=document.getElementById('banner'), bannerlv=document.getElementById('bannerlv');
+function cardHTML(p){
+  var s=p.stats.map(function(st){return '<div class="stat '+(st[2]||'')+'"><div class="sv">'+st[1]+'</div><div class="sl">'+st[0]+'</div></div>';}).join('');
+  return '<div class="card" data-id="'+p.id+'"><span class="fil ftl"></span><span class="fil ftr"></span><span class="fil fbl"></span><span class="fil fbr"></span>'
+    +'<div class="crest"><div class="mono">⛳ B &amp; S ⛳</div><div class="sub">Medlemskort</div></div>'
+    +'<div class="chead"><div class="lvlbox"><div class="l1">Level</div><div class="lv">'+p.lvl+'</div><div class="pos">'+p.cls+'</div></div>'
+    +'<div class="rating"><div class="o1">RATING</div><div class="ov">'+p.ovr+'</div></div></div>'
+    +'<div class="portrait"><img src="'+p.img+'" alt="'+p.name+'" style="object-position:'+p.op+'"></div>'
+    +'<div class="name">'+p.name+'</div><div class="flair">'+p.flair+'</div><div class="stats">'+s+'</div>'
+    +'<div class="xprow"><div class="xplab"><span>XP</span><span class="xpt">'+Math.round(p.xp*100)+'%</span></div><div class="bar"><div class="fill"></div></div></div>'
+    +'<button class="cardbtn">⚡ Fullfør oppdrag</button></div>';
+}
+carousel.innerHTML=players.map(cardHTML).join('');
+players.forEach(function(p){
+  var el=carousel.querySelector('[data-id="'+p.id+'"]'); var fill=el.querySelector('.fill');
+  requestAnimationFrame(function(){fill.style.width=(p.xp*100)+'%';});
+  el.addEventListener('pointermove',function(e){var r=el.getBoundingClientRect();var px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;el.style.transform='rotateY('+(px*12)+'deg) rotateX('+(-py*12)+'deg)';});
+  el.addEventListener('pointerleave',function(){el.style.transform='';});
+  el.querySelector('.cardbtn').addEventListener('click',function(){levelUp(p,el,this);});
+});
+renderOOM();
+
+/* confetti */
+var cv=document.getElementById('fx'),ctx=cv.getContext('2d'),parts=[];
+function size(){cv.width=innerWidth;cv.height=innerHeight;} size(); addEventListener('resize',size);
+var COL=['#d4af37','#f3dd94','#f1e9d4','#9a7d2e','#c9b45a'];
+function burst(n,cx,cy){for(var i=0;i<n;i++){var a=Math.random()*Math.PI*2,sp=3.5+Math.random()*8;parts.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-4,g:.17+Math.random()*.1,life:1,rot:Math.random()*6,vr:(Math.random()-.5)*.35,w:4+Math.random()*6,h:7+Math.random()*9,c:COL[i%COL.length]});}}
+function loop(){ctx.clearRect(0,0,cv.width,cv.height);for(var i=parts.length-1;i>=0;i--){var p=parts[i];p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.life-=.012;if(p.life<=0||p.y>cv.height+40){parts.splice(i,1);continue;}ctx.save();ctx.globalAlpha=Math.max(0,p.life);ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.c;ctx.shadowColor=p.c;ctx.shadowBlur=8;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();}requestAnimationFrame(loop);} loop();
+
+function levelUp(p,el,btn){
+  if(p.lvl>=10)return;
+  if(navigator.vibrate)navigator.vibrate(20);
+  var fill=el.querySelector('.fill'), xpt=el.querySelector('.xpt');
+  p.xp+=0.42;
+  function setBar(){fill.style.width=(p.xp*100)+'%';xpt.textContent=Math.round(p.xp*100)+'%';}
+  if(p.xp>=1){
+    p.xp=1; setBar();
+    setTimeout(function(){
+      p.lvl++; p.xp=0.15; p.ovr++;
+      wrap.classList.add('shake'); setTimeout(function(){wrap.classList.remove('shake');},420);
+      var r=el.getBoundingClientRect(); burst(130, r.left+r.width/2, r.top+r.height*0.4);
+      if(navigator.vibrate)navigator.vibrate([25,40,25,60]);
+      var lvEl=el.querySelector('.lv'), lvbox=el.querySelector('.lvlbox'), ovEl=el.querySelector('.ov');
+      lvEl.textContent=p.lvl; ovEl.textContent=p.ovr;
+      lvbox.classList.add('pop'); setTimeout(function(){lvbox.classList.remove('pop');},260);
+      var bumpable=p.stats.filter(function(s){return s[2]!=='joke';});
+      var pick=bumpable[Math.floor(Math.random()*bumpable.length)]; pick[1]++;
+      var idx=p.stats.indexOf(pick); var statEl=el.querySelectorAll('.stat')[idx];
+      statEl.querySelector('.sv').textContent=pick[1]; statEl.classList.add('hl');
+      var upgraded=false;
+      if(p.imgUp && p.lvl>=p.upLvl && !p._up){
+        p._up=true; upgraded=true;
+        var pel=el.querySelector('.portrait'), pim=pel.querySelector('img'); pim.style.opacity='0';
+        setTimeout(function(){pim.src=p.imgUp; pim.style.objectPosition=p.opUp; pim.style.opacity='1';
+          pel.classList.add('lit'); var fb=document.createElement('span'); fb.className='flamebadge'; fb.textContent='🔥'; pel.appendChild(fb);},350);
+        p.img=p.imgUp; p.op=p.opUp; burst(90, r.left+r.width/2, r.top+r.height*0.35);
+      }
+      bannerlv.textContent = upgraded ? (p.name+' tenner fakkelen 🔥') : (p.name+' → Level '+p.lvl);
+      banner.classList.remove('show'); void banner.offsetWidth; banner.classList.add('show');
+      if(G){G.fromTo(el,{scale:.97},{scale:1,duration:.6,ease:'back.out(2)'});}
+      if(p.lvl>=10){btn.textContent='👑 Max – Udødelig'; btn.disabled=true;}
+      setTimeout(setBar,120); renderOOM(); savePlayer(p);
+    },720);
+  } else {setBar(); btn.textContent='⚡ Mer XP!';}
+}
+function renderOOM(){
+  var sorted=players.slice().sort(function(a,b){return (b.lvl-a.lvl)||(b.ovr-a.ovr);});
+  var medal=['#f3dd94','#cdd3da','#c88b57','#8a8470'];
+  oom.innerHTML=sorted.map(function(p,i){
+    return '<div class="oom-row'+(i===0?' lead':'')+'"><div class="oom-rank" style="color:'+medal[i]+'">'+(i+1)+'</div>'
+      +'<img class="oom-av" src="'+p.img+'" alt="" style="object-position:'+p.op+'">'
+      +'<div class="oom-name">'+p.name+'<small>'+p.cls+'</small></div>'
+      +'<div class="oom-lv">Lvl '+p.lvl+'<small>OVR '+p.ovr+'</small></div></div>';
+  }).join('');
+}
+
+/* ===== Crew refresh ===== */
+function refreshCrew(){
+  var c=document.getElementById('crew'); if(!c)return;
+  c.innerHTML=players.map(function(p){return '<div class="cm"><img src="'+p.img+'" style="object-position:'+p.op+'" alt=""><span>'+p.name+'</span></div>';}).join('');
+}
+
+/* ===== Live-data (Supabase) ===== */
+function applyRow(row){
+  var p=players.find(function(x){return x.id===row.id;}); if(!p)return;
+  p.lvl=row.lvl; p.ovr=row.ovr; p.xp=Number(row.xp);
+  if(Array.isArray(row.stats))p.stats=row.stats;
+  if(row.up){p._up=true; if(p.imgUp){p.img=p.imgUp;p.op=p.opUp;}}
+}
+function syncCard(p){
+  if(!p)return;
+  var el=carousel.querySelector('[data-id="'+p.id+'"]'); if(!el)return;
+  el.querySelector('.lv').textContent=p.lvl; el.querySelector('.ov').textContent=p.ovr;
+  var fill=el.querySelector('.fill'), xpt=el.querySelector('.xpt'); if(fill)fill.style.width=(p.xp*100)+'%'; if(xpt)xpt.textContent=Math.round(p.xp*100)+'%';
+  var statEls=el.querySelectorAll('.stat'); p.stats.forEach(function(st,i){ if(statEls[i]){statEls[i].querySelector('.sv').textContent=st[1]; if(st[2]==='hl')statEls[i].classList.add('hl');} });
+  if(p._up&&p.imgUp){var pel=el.querySelector('.portrait'); if(pel&&!pel.classList.contains('lit')){var pim=pel.querySelector('img'); pim.src=p.imgUp; pim.style.objectPosition=p.opUp; pel.classList.add('lit'); if(!pel.querySelector('.flamebadge')){var fb=document.createElement('span');fb.className='flamebadge';fb.textContent='🔥';pel.appendChild(fb);}}}
+  var btn=el.querySelector('.cardbtn'); if(btn&&p.lvl>=10){btn.textContent='👑 Max – Udødelig'; btn.disabled=true;}
+}
+function savePlayer(p){ if(!sb)return; sb.from('players').update({lvl:p.lvl,ovr:p.ovr,xp:p.xp,stats:p.stats,up:!!p._up,updated_at:new Date().toISOString()}).eq('id',p.id).then(function(){},function(){}); }
+(function(){
+  if(!sb)return;
+  sb.from('players').select('*').order('sort').then(function(res){
+    if(res&&res.data){ res.data.forEach(applyRow); players.forEach(syncCard); renderOOM(); refreshCrew(); }
+  });
+  sb.channel('players-rt').on('postgres_changes',{event:'*',schema:'public',table:'players'},function(payload){
+    if(payload&&payload.new){ applyRow(payload.new); syncCard(players.find(function(x){return x.id===payload.new.id;})); renderOOM(); refreshCrew(); }
+  }).subscribe();
+})();
+
+/* ===== Innlogging med PIN ===== */
+var login=document.getElementById('login'), pendingId=null;
+function renderLoginPick(){
+  document.getElementById('loginPick').style.display='grid';
+  document.getElementById('loginPin').style.display='none';
+  document.getElementById('loginSub').textContent='Hvem er du?';
+  document.getElementById('loginPick').innerHTML=players.map(function(p){
+    return '<div class="lp" data-id="'+p.id+'"><img src="'+p.img+'" style="object-position:'+p.op+'" alt=""><span>'+p.name+'</span></div>';
+  }).join('');
+}
+function showPinStep(id){
+  pendingId=id; var p=players.find(function(x){return x.id===id;});
+  document.getElementById('loginPick').style.display='none';
+  document.getElementById('loginPin').style.display='block';
+  document.getElementById('loginSub').textContent='Hei '+p.name+'!';
+  document.getElementById('pinMsg').textContent='Lag en PIN (4 siffer) første gang – husk den.';
+  var inp=document.getElementById('pinInput'); inp.value=''; setTimeout(function(){inp.focus();},50);
+}
+function finishLogin(id){ ME=id; try{localStorage.setItem('bs_me',id);}catch(e){} login.classList.add('hide'); updateMeTag(); }
+function updateMeTag(){ var t=document.getElementById('meTag'); if(!t)return; var p=players.find(function(x){return x.id===ME;}); t.textContent=p?('Logget inn som '+p.name+' · bytt'):''; }
+if(ME){ login.classList.add('hide'); updateMeTag(); } else { renderLoginPick(); }
+login.addEventListener('click',function(e){ var lp=e.target.closest('.lp'); if(lp){ showPinStep(lp.dataset.id); } });
+document.getElementById('pinBack').addEventListener('click',renderLoginPick);
+document.getElementById('pinBtn').addEventListener('click',function(){
+  var pin=(document.getElementById('pinInput').value||'').trim();
+  if(!/^\d{4}$/.test(pin)){ document.getElementById('pinMsg').textContent='Skriv 4 siffer.'; return; }
+  var btn=this; btn.disabled=true;
+  function ok(){ btn.disabled=false; finishLogin(pendingId); }
+  function bad(){ btn.disabled=false; document.getElementById('pinMsg').textContent='Feil PIN – prøv igjen.'; }
+  if(!sb){ ok(); return; }
+  function neterr(){ btn.disabled=false; document.getElementById('pinMsg').textContent='Får ikke kontakt med serveren.'; }
+  sb.rpc('verify_pin',{p_id:pendingId,p_pin:pin}).then(function(res){
+    if(res&&res.error){ neterr(); return; }
+    if(res&&res.data===true)ok(); else bad();
+  }, neterr);
+});
+document.addEventListener('click',function(e){ if(e.target&&e.target.id==='meTag'){ try{localStorage.removeItem('bs_me');}catch(err){} ME=null; renderLoginPick(); login.classList.remove('hide'); } });
+</script>
+</body>
+</html>
