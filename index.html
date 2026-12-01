@@ -277,7 +277,8 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
       <div class="count"><div class="num" id="cdDays2">–</div><div class="lab">dager igjen</div></div></div>
     <div class="sec-h"><div class="t">Laget</div><div class="s">sveip →</div></div>
     <div class="carousel" id="carousel"></div>
-    <div class="swipehint">Trykk «Fullfør oppdrag» for å levle opp</div>
+    <div class="pad" style="margin-top:4px"><button id="regXp" class="bigbtn">＋ Registrer XP</button></div>
+    <div class="swipehint">Sveip gjennom laget · XP gir level</div>
     <div class="sec-h"><div class="t">Order of Merit</div><div class="s">2027</div></div>
     <div class="pad"><div class="oom" id="oom"></div></div>
   </section>
@@ -328,6 +329,18 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
   </div>
 </div>
 
+<div id="xpSheet" class="sheet hide">
+  <div class="sheet-card">
+    <div class="sheet-title">Registrer XP</div>
+    <div class="sheet-lab">Hvem?</div>
+    <div class="sheet-who" id="xpWho"></div>
+    <div class="sheet-lab">Hva ga XP?</div>
+    <div class="sheet-fines" id="xpSources"></div>
+    <div id="xpAmtWrap" style="display:none"><div class="sheet-lab" id="xpAmtLab">Antall</div><div class="cfrow"><input id="xpAmt" type="tel" inputmode="numeric" placeholder="tall"><button id="xpGo" class="cfbtn">Gi XP</button></div></div>
+    <button id="xpCancel" class="sheet-cancel">Avbryt</button>
+  </div>
+</div>
+
 <div class="banner" id="banner"><div><div class="lu">LEVEL UP</div><div class="lvn" id="bannerlv"></div></div></div>
 
 <div class="tabbar" id="tabbar">
@@ -351,13 +364,13 @@ document.getElementById('cdDays2').textContent=days;
 document.getElementById('destDays').textContent=Math.max(0,Math.ceil((new Date('2027-01-09T00:00:00')-new Date())/86400000));
 
 var players=[
- {id:'marius',name:'Marius',cls:'Orakelet',lvl:6,ovr:78,xp:.82,flair:'«La meg sjekka AI» · Hundvåg',img:'marius.jpg',op:'50% 30%',
+ {id:'marius',name:'Marius',cls:'Orakelet',lvl:0,ovr:78,xp:0,flair:'«La meg sjekka AI» · Hundvåg',img:'marius.jpg',op:'50% 30%',
   stats:[['Driv',70],['Jern',71],['Nær',73],['Putt',74,'hl'],['Hode',66],['Unnskyld',99,'joke']]},
- {id:'eirik',name:'Eirik',cls:'Kraftkolossen',lvl:7,ovr:80,xp:.40,flair:'Logistikk-general · 300m',img:'eirik.jpg',op:'50% 26%',
+ {id:'eirik',name:'Eirik',cls:'Kraftkolossen',lvl:0,ovr:80,xp:0,flair:'Logistikk-general · 300m',img:'eirik.jpg',op:'50% 26%',
   stats:[['Driv',88,'hl'],['Jern',75],['Nær',70],['Putt',69],['Hode',73],['Vin',95,'joke']]},
- {id:'johannes',name:'Johannes',cls:'Snik-strategen',lvl:5,ovr:76,xp:.60,flair:'Grunder · husfotograf',img:'johannes.jpg',op:'50% 32%',imgUp:'johannes_flame.jpg',opUp:'50% 24%',upLvl:7,
+ {id:'johannes',name:'Johannes',cls:'Snik-strategen',lvl:0,ovr:76,xp:0,flair:'Grunder · husfotograf',img:'johannes.jpg',op:'50% 32%',imgUp:'johannes_flame.jpg',opUp:'50% 24%',upLvl:5,
   stats:[['Driv',74],['Jern',77],['Nær',75],['Putt',72],['Hode',80,'hl'],['Klovn',97,'joke']]},
- {id:'thomas',name:'Thomas',cls:'Vitenskapsmannen',lvl:6,ovr:77,xp:.25,flair:'Bryson-setup · pappa først',img:'thomas.jpg',op:'50% 30%',
+ {id:'thomas',name:'Thomas',cls:'Vitenskapsmannen',lvl:0,ovr:77,xp:0,flair:'Bryson-setup · pappa først',img:'thomas.jpg',op:'50% 30%',
   stats:[['Driv',80,'hl'],['Jern',73],['Nær',71],['Putt',70],['Hode',74],['Diskusjon',99,'joke']]},
 ];
 
@@ -378,24 +391,28 @@ document.getElementById('crew').innerHTML=players.map(function(p){
 /* KORT */
 var carousel=document.getElementById('carousel'), oom=document.getElementById('oom'),
     wrap=document.getElementById('wrap'), banner=document.getElementById('banner'), bannerlv=document.getElementById('bannerlv');
+/* XP-motor: mange level, raske tidlig, tregere senere, ingen tak */
+function xpToNext(L){return 50+25*L;}
+function cumXp(L){return 50*L+12.5*L*(L-1);}
+function levelFromXp(xp){var L=0;while(xp>=cumXp(L+1))L++;return L;}
+function xpProgress(xp){var L=levelFromXp(xp),base=cumXp(L),need=xpToNext(L);return {lvl:L,cur:Math.floor(xp-base),need:need,pct:Math.max(0,Math.min(1,(xp-base)/need))};}
 function cardHTML(p){
+  var pr=xpProgress(p.xp);
   var s=p.stats.map(function(st){return '<div class="stat '+(st[2]||'')+'"><div class="sv">'+st[1]+'</div><div class="sl">'+st[0]+'</div></div>';}).join('');
   return '<div class="card" data-id="'+p.id+'"><span class="fil ftl"></span><span class="fil ftr"></span><span class="fil fbl"></span><span class="fil fbr"></span>'
     +'<div class="crest"><div class="mono">⛳ B &amp; S ⛳</div><div class="sub">Medlemskort</div></div>'
-    +'<div class="chead"><div class="lvlbox"><div class="l1">Level</div><div class="lv">'+p.lvl+'</div><div class="pos">'+p.cls+'</div></div>'
+    +'<div class="chead"><div class="lvlbox"><div class="l1">Level</div><div class="lv">'+pr.lvl+'</div><div class="pos">'+p.cls+'</div></div>'
     +'<div class="rating"><div class="o1">RATING</div><div class="ov">'+p.ovr+'</div></div></div>'
     +'<div class="portrait"><img src="'+p.img+'" alt="'+p.name+'" style="object-position:'+p.op+'"></div>'
     +'<div class="name">'+p.name+'</div><div class="flair">'+p.flair+'</div><div class="stats">'+s+'</div>'
-    +'<div class="xprow"><div class="xplab"><span>XP</span><span class="xpt">'+Math.round(p.xp*100)+'%</span></div><div class="bar"><div class="fill"></div></div></div>'
-    +'<button class="cardbtn">⚡ Fullfør oppdrag</button></div>';
+    +'<div class="xprow"><div class="xplab"><span>Level '+pr.lvl+'</span><span class="xpt">'+pr.cur+' / '+pr.need+' XP</span></div><div class="bar"><div class="fill"></div></div></div></div>';
 }
 carousel.innerHTML=players.map(cardHTML).join('');
 players.forEach(function(p){
   var el=carousel.querySelector('[data-id="'+p.id+'"]'); var fill=el.querySelector('.fill');
-  requestAnimationFrame(function(){fill.style.width=(p.xp*100)+'%';});
+  requestAnimationFrame(function(){fill.style.width=(xpProgress(p.xp).pct*100)+'%';});
   el.addEventListener('pointermove',function(e){var r=el.getBoundingClientRect();var px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;el.style.transform='rotateY('+(px*12)+'deg) rotateX('+(-py*12)+'deg)';});
   el.addEventListener('pointerleave',function(){el.style.transform='';});
-  el.querySelector('.cardbtn').addEventListener('click',function(){levelUp(p,el,this);});
 });
 renderOOM();
 
@@ -406,50 +423,35 @@ var COL=['#d4af37','#f3dd94','#f1e9d4','#9a7d2e','#c9b45a'];
 function burst(n,cx,cy){for(var i=0;i<n;i++){var a=Math.random()*Math.PI*2,sp=3.5+Math.random()*8;parts.push({x:cx,y:cy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-4,g:.17+Math.random()*.1,life:1,rot:Math.random()*6,vr:(Math.random()-.5)*.35,w:4+Math.random()*6,h:7+Math.random()*9,c:COL[i%COL.length]});}}
 function loop(){ctx.clearRect(0,0,cv.width,cv.height);for(var i=parts.length-1;i>=0;i--){var p=parts[i];p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.life-=.012;if(p.life<=0||p.y>cv.height+40){parts.splice(i,1);continue;}ctx.save();ctx.globalAlpha=Math.max(0,p.life);ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.c;ctx.shadowColor=p.c;ctx.shadowBlur=8;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();}requestAnimationFrame(loop);} loop();
 
-function levelUp(p,el,btn){
-  if(p.lvl>=10)return;
-  if(navigator.vibrate)navigator.vibrate(20);
-  var fill=el.querySelector('.fill'), xpt=el.querySelector('.xpt');
-  p.xp+=0.42;
-  function setBar(){fill.style.width=(p.xp*100)+'%';xpt.textContent=Math.round(p.xp*100)+'%';}
-  if(p.xp>=1){
-    p.xp=1; setBar();
-    setTimeout(function(){
-      p.lvl++; p.xp=0.15; p.ovr++;
-      wrap.classList.add('shake'); setTimeout(function(){wrap.classList.remove('shake');},420);
-      var r=el.getBoundingClientRect(); burst(130, r.left+r.width/2, r.top+r.height*0.4);
-      if(navigator.vibrate)navigator.vibrate([25,40,25,60]);
-      var lvEl=el.querySelector('.lv'), lvbox=el.querySelector('.lvlbox'), ovEl=el.querySelector('.ov');
-      lvEl.textContent=p.lvl; ovEl.textContent=p.ovr;
-      lvbox.classList.add('pop'); setTimeout(function(){lvbox.classList.remove('pop');},260);
-      var bumpable=p.stats.filter(function(s){return s[2]!=='joke';});
-      var pick=bumpable[Math.floor(Math.random()*bumpable.length)]; pick[1]++;
-      var idx=p.stats.indexOf(pick); var statEl=el.querySelectorAll('.stat')[idx];
-      statEl.querySelector('.sv').textContent=pick[1]; statEl.classList.add('hl');
-      var upgraded=false;
-      if(p.imgUp && p.lvl>=p.upLvl && !p._up){
-        p._up=true; upgraded=true;
-        var pel=el.querySelector('.portrait'), pim=pel.querySelector('img'); pim.style.opacity='0';
-        setTimeout(function(){pim.src=p.imgUp; pim.style.objectPosition=p.opUp; pim.style.opacity='1';
-          pel.classList.add('lit'); var fb=document.createElement('span'); fb.className='flamebadge'; fb.textContent='🔥'; pel.appendChild(fb);},350);
-        p.img=p.imgUp; p.op=p.opUp; burst(90, r.left+r.width/2, r.top+r.height*0.35);
-      }
-      bannerlv.textContent = upgraded ? (p.name+' tenner fakkelen 🔥') : (p.name+' → Level '+p.lvl);
-      banner.classList.remove('show'); void banner.offsetWidth; banner.classList.add('show');
-      if(G){G.fromTo(el,{scale:.97},{scale:1,duration:.6,ease:'back.out(2)'});}
-      if(p.lvl>=10){btn.textContent='👑 Max – Udødelig'; btn.disabled=true;}
-      setTimeout(setBar,120); renderOOM(); savePlayer(p);
-    },720);
-  } else {setBar(); btn.textContent='⚡ Mer XP!';}
+function celebrate(p,newL,flame){
+  var el=carousel.querySelector('[data-id="'+p.id+'"]');
+  wrap.classList.add('shake'); setTimeout(function(){wrap.classList.remove('shake');},420);
+  var cx=innerWidth/2, cy=innerHeight*0.4;
+  if(el){var r=el.getBoundingClientRect(); cx=r.left+r.width/2; cy=r.top+r.height*0.4; var lvbox=el.querySelector('.lvlbox'); if(lvbox){lvbox.classList.add('pop'); setTimeout(function(){lvbox.classList.remove('pop');},260);} if(G)G.fromTo(el,{scale:.97},{scale:1,duration:.6,ease:'back.out(2)'});}
+  burst(flame?150:130, cx, cy);
+  if(navigator.vibrate)navigator.vibrate([25,40,25,60]);
+  bannerlv.textContent = flame ? (p.name+' tenner fakkelen 🔥') : (p.name+' → Level '+newL);
+  banner.classList.remove('show'); void banner.offsetWidth; banner.classList.add('show');
+}
+function applyXp(pid,delta){
+  var p=players.find(function(x){return x.id===pid;}); if(!p||!sb)return;
+  var oldL=levelFromXp(Number(p.xp));
+  var nx=Math.max(0, Number(p.xp)+delta);
+  var nl=levelFromXp(nx);
+  var wasUp=!!p._up, up=(p.imgUp && nl>=p.upLvl);
+  sb.from('players').update({xp:nx,lvl:nl,up:up,updated_at:new Date().toISOString()}).eq('id',pid).then(function(){},function(){});
+  p.xp=nx; p.lvl=nl; if(up&&p.imgUp){p._up=true;p.img=p.imgUp;p.op=p.opUp;}
+  syncCard(p); renderOOM(); refreshCrew();
+  if(nl>oldL) celebrate(p,nl, up&&!wasUp);
 }
 function renderOOM(){
-  var sorted=players.slice().sort(function(a,b){return (b.lvl-a.lvl)||(b.ovr-a.ovr);});
+  var sorted=players.slice().sort(function(a,b){return (Number(b.xp)-Number(a.xp));});
   var medal=['#f3dd94','#cdd3da','#c88b57','#8a8470'];
   oom.innerHTML=sorted.map(function(p,i){
     return '<div class="oom-row'+(i===0?' lead':'')+'"><div class="oom-rank" style="color:'+medal[i]+'">'+(i+1)+'</div>'
       +'<img class="oom-av" src="'+p.img+'" alt="" style="object-position:'+p.op+'">'
       +'<div class="oom-name">'+p.name+'<small>'+p.cls+'</small></div>'
-      +'<div class="oom-lv">Lvl '+p.lvl+'<small>OVR '+p.ovr+'</small></div></div>';
+      +'<div class="oom-lv">Lvl '+levelFromXp(Number(p.xp))+'<small>'+Math.floor(Number(p.xp))+' XP</small></div></div>';
   }).join('');
 }
 
@@ -462,18 +464,19 @@ function refreshCrew(){
 /* ===== Live-data (Supabase) ===== */
 function applyRow(row){
   var p=players.find(function(x){return x.id===row.id;}); if(!p)return;
-  p.lvl=row.lvl; p.ovr=row.ovr; p.xp=Number(row.xp);
+  p.xp=Number(row.xp); p.lvl=levelFromXp(p.xp); p.ovr=row.ovr;
   if(Array.isArray(row.stats))p.stats=row.stats;
-  if(row.up){p._up=true; if(p.imgUp){p.img=p.imgUp;p.op=p.opUp;}}
+  if((row.up || p.lvl>=p.upLvl) && p.imgUp){p._up=true; p.img=p.imgUp; p.op=p.opUp;}
 }
 function syncCard(p){
   if(!p)return;
   var el=carousel.querySelector('[data-id="'+p.id+'"]'); if(!el)return;
-  el.querySelector('.lv').textContent=p.lvl; el.querySelector('.ov').textContent=p.ovr;
-  var fill=el.querySelector('.fill'), xpt=el.querySelector('.xpt'); if(fill)fill.style.width=(p.xp*100)+'%'; if(xpt)xpt.textContent=Math.round(p.xp*100)+'%';
+  var pr=xpProgress(Number(p.xp));
+  el.querySelector('.lv').textContent=pr.lvl; el.querySelector('.ov').textContent=p.ovr;
+  var fill=el.querySelector('.fill'), xpt=el.querySelector('.xpt'); if(fill)fill.style.width=(pr.pct*100)+'%'; if(xpt)xpt.textContent=pr.cur+' / '+pr.need+' XP';
+  var xl=el.querySelector('.xplab span'); if(xl)xl.textContent='Level '+pr.lvl;
   var statEls=el.querySelectorAll('.stat'); p.stats.forEach(function(st,i){ if(statEls[i]){statEls[i].querySelector('.sv').textContent=st[1]; if(st[2]==='hl')statEls[i].classList.add('hl');} });
   if(p._up&&p.imgUp){var pel=el.querySelector('.portrait'); if(pel&&!pel.classList.contains('lit')){var pim=pel.querySelector('img'); pim.src=p.imgUp; pim.style.objectPosition=p.opUp; pel.classList.add('lit'); if(!pel.querySelector('.flamebadge')){var fb=document.createElement('span');fb.className='flamebadge';fb.textContent='🔥';pel.appendChild(fb);}}}
-  var btn=el.querySelector('.cardbtn'); if(btn&&p.lvl>=10){btn.textContent='👑 Max – Udødelig'; btn.disabled=true;}
 }
 function savePlayer(p){ if(!sb)return; sb.from('players').update({lvl:p.lvl,ovr:p.ovr,xp:p.xp,stats:p.stats,up:!!p._up,updated_at:new Date().toISOString()}).eq('id',p.id).then(function(){},function(){}); }
 (function(){
@@ -558,7 +561,7 @@ function renderBotFeed(){
   }).join('');
 }
 function loadBoter(){ if(!sb)return; sb.from('boter').select('*').then(function(res){ if(res&&res.data){ botData=res.data; renderBotTotals(); renderBotFeed(); } }); }
-botFeed.addEventListener('click',function(e){ var del=e.target.closest('.angrebtn'); if(del){ sb.from('boter').delete().eq('id',del.dataset.del).then(function(){},function(){}); return; } var btn=e.target.closest('.confbtn'); if(!btn||!ME)return; var id=btn.dataset.id; var b=botData.find(function(x){return String(x.id)===id;}); if(!b)return; var cb=(b.confirmed_by||[]).slice(); if(cb.indexOf(ME)<0)cb.push(ME); var needed=b.custom?(players.length-1):1; var st=cb.length>=needed?'bekreftet':'foreslatt'; sb.from('boter').update({confirmed_by:cb,status:st}).eq('id',id).then(function(){},function(){}); });
+botFeed.addEventListener('click',function(e){ var del=e.target.closest('.angrebtn'); if(del){ sb.from('boter').delete().eq('id',del.dataset.del).then(function(){},function(){}); return; } var btn=e.target.closest('.confbtn'); if(!btn||!ME)return; var id=btn.dataset.id; var b=botData.find(function(x){return String(x.id)===id;}); if(!b)return; var cb=(b.confirmed_by||[]).slice(); if(cb.indexOf(ME)<0)cb.push(ME); var needed=b.custom?(players.length-1):1; var st=cb.length>=needed?'bekreftet':'foreslatt'; var wasBek=b.status==='bekreftet'; sb.from('boter').update({confirmed_by:cb,status:st}).eq('id',id).then(function(){},function(){}); if(st==='bekreftet'&&!wasBek){ applyXp(b.player_id, -Math.max(1,Math.round(b.amount/10))); } });
 
 var botSheet=document.getElementById('botSheet'), botWho=document.getElementById('botWho'), botFinesEl=document.getElementById('botFines'), whoSel=null;
 document.getElementById('giBot').addEventListener('click',openBotSheet);
@@ -640,8 +643,32 @@ voteM.addEventListener('click',function(e){
   else if(vn.length>others/2){ upd.result='feilet'; upd.status='ferdig'; }
   sb.from('missions').update(upd).eq('id',id).then(function(){},function(){});
 });
-function awardMission(pid){ var p=players.find(function(x){return x.id===pid;}); if(!p||!sb)return; sb.from('players').update({lvl:Math.min(10,p.lvl+1),ovr:p.ovr+1,xp:0.1}).eq('id',pid).then(function(){},function(){}); }
+function awardMission(pid){ applyXp(pid, 30); }
 if(sb){ loadMissions(); sb.channel('missions-rt').on('postgres_changes',{event:'*',schema:'public',table:'missions'},function(){ loadMissions(); }).subscribe(); }
+
+/* ===== Registrer XP ===== */
+var XPSRC=[
+ {k:'runde',t:'🏌️ Runde – Stableford-poeng',ask:'Stableford-poeng',hint:'…'},
+ {k:'lek',t:'🎯 Vant en lek / spill',fixed:15},
+ {k:'birdie',t:'🐦 Birdie',fixed:10},
+ {k:'innsats',t:'🛎️ Innsats (booking, logistikk, kjøring)',fixed:20},
+ {k:'egen',t:'✍️ Egendefinert (+/−)',ask:'XP (minus er lov)',hint:'±'}
+];
+var xpSheet=document.getElementById('xpSheet'), xpWho=document.getElementById('xpWho'), xpSources=document.getElementById('xpSources'),
+    xpAmtWrap=document.getElementById('xpAmtWrap'), xpWhoSel=null, pendingSrc=null;
+document.getElementById('regXp').addEventListener('click',function(){
+  xpWhoSel=null; pendingSrc=null; xpAmtWrap.style.display='none';
+  xpWho.innerHTML=players.map(function(p){ return '<div class="w" data-id="'+p.id+'"><img src="'+p.img+'" style="object-position:'+p.op+'" alt=""><span>'+p.name+'</span></div>'; }).join('');
+  xpSources.innerHTML=XPSRC.map(function(s){ return '<div class="fine dis" data-k="'+s.k+'"><div class="fn">'+s.t+'</div><div class="fa">'+(typeof s.fixed==='number'?('+'+s.fixed):esc(s.hint))+'</div></div>'; }).join('');
+  xpSheet.classList.remove('hide');
+});
+document.getElementById('xpCancel').addEventListener('click',function(){ xpSheet.classList.add('hide'); });
+xpWho.addEventListener('click',function(e){ var w=e.target.closest('.w'); if(!w)return; xpWhoSel=w.dataset.id; xpWho.querySelectorAll('.w').forEach(function(x){x.classList.toggle('sel',x===w);}); xpSources.querySelectorAll('.fine').forEach(function(f){f.classList.remove('dis');}); });
+xpSources.addEventListener('click',function(e){ var f=e.target.closest('.fine'); if(!f||f.classList.contains('dis')||!xpWhoSel)return; var src=XPSRC.filter(function(s){return s.k===f.dataset.k;})[0]; if(!src)return;
+  if(typeof src.fixed==='number'){ applyXp(xpWhoSel, src.fixed); xpSheet.classList.add('hide'); return; }
+  pendingSrc=src; document.getElementById('xpAmtLab').textContent=src.ask; xpAmtWrap.style.display='block'; var i=document.getElementById('xpAmt'); i.value=''; setTimeout(function(){i.focus();},50);
+});
+document.getElementById('xpGo').addEventListener('click',function(){ if(!xpWhoSel||!pendingSrc)return; var v=parseInt(document.getElementById('xpAmt').value,10); if(isNaN(v)||v===0)return; applyXp(xpWhoSel, v); xpSheet.classList.add('hide'); });
 </script>
 </body>
 </html>
