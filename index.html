@@ -173,7 +173,8 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
 .sheet-card{width:100%;max-width:460px;background:linear-gradient(180deg,var(--card1),var(--bg));border-top:1px solid var(--gold);border-radius:18px 18px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));max-height:86vh;overflow-y:auto}
 .sheet-title{font-family:'Playfair Display',serif;font-weight:800;font-size:20px;color:var(--cream);text-align:center;margin-bottom:4px}
 .sheet-lab{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
-.sheet-who{display:flex;gap:8px;justify-content:center}
+.sheet-who{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.allav{width:56px;height:56px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto;background:rgba(212,175,55,.08)}
 .sheet-who .w{flex:1;max-width:96px;text-align:center;cursor:pointer;padding:8px 4px;border-radius:12px;border:1px solid rgba(212,175,55,.2);background:rgba(212,175,55,.04);opacity:.6;transition:all .2s}
 .sheet-who .w.sel{opacity:1;border-color:var(--gold);background:rgba(212,175,55,.14)}
 .sheet-who img{width:56px;height:56px;object-fit:cover;border-radius:50%;border:2px solid var(--gold);display:block;margin:0 auto}
@@ -211,11 +212,10 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
 .rtbtn{flex:1;padding:12px 8px;border-radius:9px;border:1px solid rgba(212,175,55,.3);background:rgba(212,175,55,.05);color:var(--cream);font-weight:600;font-size:12px;cursor:pointer}
 .rtbtn.sel{border-color:var(--gold);background:rgba(212,175,55,.16)}
 .rinput{width:100%;padding:11px;border-radius:9px;border:1px solid rgba(212,175,55,.3);background:rgba(0,0,0,.3);color:var(--cream);font-family:'Inter',sans-serif;font-size:14px}
-.prow{display:flex;align-items:center;gap:10px;margin-top:8px}
-.prow img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold)}
-.prow .pn{flex:1;font-weight:600;font-size:13px}
-.prow input{width:60px;padding:8px;border-radius:8px;border:1px solid rgba(212,175,55,.3);background:rgba(0,0,0,.3);color:var(--cream);text-align:center;font-size:14px}
-.prow .plab{font-size:10px;color:var(--muted)}
+.prow{display:flex;align-items:center;gap:6px;margin-top:8px}
+.prow img{width:30px;height:30px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);flex-shrink:0}
+.prow .pn{flex:1;font-weight:600;font-size:12px;min-width:36px}
+.prow input{width:44px;padding:7px 2px;border-radius:8px;border:1px solid rgba(212,175,55,.3);background:rgba(0,0,0,.3);color:var(--cream);text-align:center;font-size:13px}
 .teamrow{display:flex;gap:8px;justify-content:space-between}
 .tp{flex:1;text-align:center;padding:8px 4px;border-radius:10px;border:1px solid rgba(212,175,55,.2);background:rgba(212,175,55,.04);cursor:pointer}
 .tp img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--gold)}
@@ -249,6 +249,7 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
 /* MER + NYE SEKSJONER */
 .roast{padding:12px 14px;margin:0 18px 14px;border-radius:12px;background:linear-gradient(160deg,rgba(212,175,55,.1),rgba(7,17,12,.3));border:1px solid rgba(212,175,55,.25);font-size:13px;color:var(--cream);line-height:1.45}
 .roast b{color:var(--gold2)}
+.potnote{text-align:center;font-size:12px;color:var(--gold2);background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.2);border-radius:10px;padding:9px;margin:10px 0}
 .mergrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .merbtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 6px;border-radius:12px;border:1px solid rgba(212,175,55,.25);background:rgba(212,175,55,.05);color:var(--cream);font-size:22px;cursor:pointer}
 .merbtn span{font-size:11px;font-weight:600}
@@ -374,6 +375,7 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
       <div class="count"><div class="num" id="botPott">0 kr</div><div class="lab">i potten</div></div></div>
     <div class="pad">
       <button id="giBot" class="bigbtn">＋ Gi en bot</button>
+      <div class="potnote">💰 Hele potten går til masse øl siste kvelden! 🍺</div>
       <div class="sec-h"><div class="t">Regnskap</div><div class="s">bekreftet</div></div>
       <div class="botTotals" id="botTotals"></div>
       <div class="sec-h"><div class="t">Siste bøter</div></div>
@@ -708,7 +710,7 @@ document.addEventListener('click',function(e){ if(e.target&&e.target.id==='meTag
 /* ===== Bøtekasse ===== */
 var FINES=[
  {cat:'✈️ Reise',items:[['Forsov deg og sink hele gjengen',100],['Glemte noe livsviktig hjemme – igjen',50],['Måtte betale bagasjegebyr fordi du ikke leste reglene',100],['Rotet bort pass eller boardingkort',100],['Sist ut av rommet hver eneste morgen',50],['Ringte kona «bare for å høre» før lunsj',50],['Fikk panikk i sikkerhetskontrollen – uten å ha noe å skjule',40]]},
- {cat:'⛳ På banen',items:[['Driver rett i skogen – som vanlig',50],['«La meg sjekka AI» midt i andres sving',30],['Krasjet bagvogna – promillen tok rattet',200],['Mistet ball og verdighet i samme slag',30],['Brøt en lokal regel du selv leste høyt',50],['Lovet 300 meter, leverte 120',40],['Kastet kølla og mente det',75],['Skyldte på vinden i blikkstille',40]]},
+ {cat:'⛳ På banen',items:[['Driver rett i skogen – som vanlig',50],['«La meg sjekka AI» midt i andres sving',30],['Krasjet bagvogna – promillen tok rattet',200],['Mistet ball og verdighet i samme slag',30],['Brøt en lokal regel du selv leste høyt',50],['Lovet 300 meter, leverte 120',40],['Kastet kølla og mente det',75],['Skyldte på vinden i blikkstille',40],['Glemte rangefinderen',50],['Glemte køllene (!)',100],['Rygget med bagvogna på banen',30],['Free mulligan – lov, men dyrt',100],['Glemte å fikse nedslaget på greenen',40],['Glemte å fikse divoten',40],['Treg spilling – gjengen bak tok oss igjen',50]]},
  {cat:'🍺 19. hull',items:[['Åpnet øl før niende hull',50],['«Glemte» å spandere etter tapt match',100],['Avslørt for å ha snik-booket protimer',75],['Tapte diskusjonen, men ga deg aldri',50],['Drakk for å glemme scorekortet',50],['Fortalte samme historie for tredje gang',40]]},
  {cat:'🏨 Hotell & kveld',items:[['Snorket så romkameraten vurderte utveier',50],['For sein til middag – maten kald, blikkene kaldere',50],['Bestilte kaksemat på felleskassa',100],['Sendte vinen tilbake som en ekte diva',75],['Truet med å legge opp golfen for 11. gang',25],['Forsvant i natten da ølbrillene kom på',75],['Sovnet med skoene på og angret ingenting',40]]}
 ];
@@ -746,24 +748,23 @@ document.getElementById('giBot').addEventListener('click',openBotSheet);
 document.getElementById('botCancel').addEventListener('click',function(){ botSheet.classList.add('hide'); });
 function openBotSheet(){
   whoSel=null;
-  botWho.innerHTML=players.map(function(p){ return '<div class="w" data-id="'+p.id+'"><img src="'+p.img+'" style="object-position:'+p.op+'" alt=""><span>'+p.name+'</span></div>'; }).join('');
+  botWho.innerHTML=players.map(function(p){ return '<div class="w" data-id="'+p.id+'"><img src="'+p.img+'" style="object-position:'+p.op+'" alt=""><span>'+p.name+'</span></div>'; }).join('')+'<div class="w" data-id="ALL"><div class="allav">👥</div><span>Hele gjengen</span></div>';
   botFinesEl.innerHTML=FINES.map(function(c){ return '<div class="cat-h">'+c.cat+'</div>'+c.items.map(function(it){ return '<div class="fine dis" data-fine="'+esc(it[0])+'" data-amt="'+it[1]+'"><div class="fn">'+esc(it[0])+'</div><div class="fa">'+it[1]+' kr</div></div>'; }).join(''); }).join('')
     + '<div class="cat-h">✍️ Egen bot</div><div class="customfine"><div class="cfhint">Krever at <b>alle de tre andre</b> er enige.</div><input id="cfText" placeholder="Hva skjedde?" maxlength="90"><div class="cfrow"><input id="cfAmt" type="tel" inputmode="numeric" placeholder="kr"><button id="cfGo" class="cfbtn">Gi</button></div></div>';
   botSheet.classList.remove('hide');
 }
 botWho.addEventListener('click',function(e){ var w=e.target.closest('.w'); if(!w)return; whoSel=w.dataset.id; botWho.querySelectorAll('.w').forEach(function(x){x.classList.toggle('sel',x===w);}); botFinesEl.querySelectorAll('.fine').forEach(function(f){f.classList.remove('dis');}); });
+function insertBot(fine,amt,custom){ if(!sb||!ME)return; var mk=function(pid){ sb.from('boter').insert({player_id:pid,fine:fine,amount:amt,given_by:ME,custom:!!custom}).then(function(){},function(){}); }; if(whoSel==='ALL'){ players.forEach(function(p){mk(p.id);}); } else { mk(whoSel); } }
 botFinesEl.addEventListener('click',function(e){
   if(e.target&&e.target.id==='cfGo'){
     if(!whoSel||!ME)return;
     var t=(document.getElementById('cfText').value||'').trim();
     var a=parseInt(document.getElementById('cfAmt').value,10);
     if(!t||!a||a<0)return;
-    sb.from('boter').insert({player_id:whoSel,fine:t,amount:a,given_by:ME,custom:true}).then(function(){},function(){});
-    botSheet.classList.add('hide'); return;
+    insertBot(t,a,true); botSheet.classList.add('hide'); return;
   }
   var f=e.target.closest('.fine'); if(!f||f.classList.contains('dis')||!whoSel||!ME)return;
-  var fine=f.dataset.fine, amt=parseInt(f.dataset.amt,10);
-  sb.from('boter').insert({player_id:whoSel,fine:fine,amount:amt,given_by:ME}).then(function(){},function(){}); botSheet.classList.add('hide');
+  insertBot(f.dataset.fine, parseInt(f.dataset.amt,10), false); botSheet.classList.add('hide');
 });
 
 if(sb){ loadBoter(); sb.channel('boter-rt').on('postgres_changes',{event:'*',schema:'public',table:'boter'},function(){ loadBoter(); }).subscribe(); }
@@ -828,7 +829,9 @@ if(sb){ loadMissions(); sb.channel('missions-rt').on('postgres_changes',{event:'
 var XPSRC=[
  {k:'runde',t:'🏌️ Runde – Stableford-poeng',ask:'Stableford-poeng',hint:'…'},
  {k:'lek',t:'🎯 Vant en lek / spill',fixed:15},
- {k:'birdie',t:'🐦 Birdie',fixed:10},
+ {k:'spandere',t:'🍺 Spanderte en runde',fixed:20,deed:'spandere'},
+ {k:'vann',t:'💧 Kjøpte vann til gjengen',fixed:15,deed:'vann'},
+ {k:'dj',t:'🎧 God DJ i dag',fixed:10,deed:'dj'},
  {k:'innsats',t:'🛎️ Innsats (booking, logistikk, kjøring)',fixed:20},
  {k:'egen',t:'✍️ Egendefinert (+/−)',ask:'XP (minus er lov)',hint:'±'}
 ];
@@ -843,7 +846,7 @@ document.getElementById('regXp').addEventListener('click',function(){
 document.getElementById('xpCancel').addEventListener('click',function(){ xpSheet.classList.add('hide'); });
 xpWho.addEventListener('click',function(e){ var w=e.target.closest('.w'); if(!w)return; xpWhoSel=w.dataset.id; xpWho.querySelectorAll('.w').forEach(function(x){x.classList.toggle('sel',x===w);}); xpSources.querySelectorAll('.fine').forEach(function(f){f.classList.remove('dis');}); });
 xpSources.addEventListener('click',function(e){ var f=e.target.closest('.fine'); if(!f||f.classList.contains('dis')||!xpWhoSel)return; var src=XPSRC.filter(function(s){return s.k===f.dataset.k;})[0]; if(!src)return;
-  if(typeof src.fixed==='number'){ applyXp(xpWhoSel, src.fixed); xpSheet.classList.add('hide'); return; }
+  if(typeof src.fixed==='number'){ applyXp(xpWhoSel, src.fixed); if(src.deed&&sb) sb.from('deeds').insert({player_id:xpWhoSel,type:src.deed}).then(function(){},function(){}); xpSheet.classList.add('hide'); return; }
   pendingSrc=src; document.getElementById('xpAmtLab').textContent=src.ask; xpAmtWrap.style.display='block'; var i=document.getElementById('xpAmt'); i.value=''; setTimeout(function(){i.focus();},50);
 });
 document.getElementById('xpGo').addEventListener('click',function(){ if(!xpWhoSel||!pendingSrc)return; var v=parseInt(document.getElementById('xpAmt').value,10); if(isNaN(v)||v===0)return; applyXp(xpWhoSel, v); xpSheet.classList.add('hide'); });
@@ -853,8 +856,8 @@ var roundType='prestasjon', roundData=[], teamAssign={}, winnerSel=null;
 var roundSheet=document.getElementById('roundSheet'), roundList=document.getElementById('roundList'), rBodyEl=document.getElementById('rBody');
 function renderRBody(){
   if(roundType==='prestasjon'){
-    rBodyEl.innerHTML='<div class="sheet-lab">Stableford-poeng + birdies</div>'+players.map(function(p){
-      return '<div class="prow" data-id="'+p.id+'"><img src="'+p.img+'" style="object-position:'+p.op+'"><div class="pn">'+p.name+'</div><input class="sf" type="tel" inputmode="numeric" placeholder="Stbl"><span class="plab">🐦</span><input class="bd" type="tel" inputmode="numeric" placeholder="0"></div>';
+    rBodyEl.innerHTML='<div class="sheet-lab">Stableford · 🐦 birdie · 🦅 eagle · ⛳ HIO</div>'+players.map(function(p){
+      return '<div class="prow" data-id="'+p.id+'"><img src="'+p.img+'" style="object-position:'+p.op+'"><div class="pn">'+p.name+'</div><input class="sf" type="tel" inputmode="numeric" placeholder="Stbl"><input class="bd" type="tel" inputmode="numeric" placeholder="🐦"><input class="eg" type="tel" inputmode="numeric" placeholder="🦅"><input class="hio" type="tel" inputmode="numeric" placeholder="⛳"></div>';
     }).join('');
   } else {
     teamAssign={}; players.forEach(function(p,i){teamAssign[p.id]=i<2?'A':'B';}); winnerSel=null;
@@ -876,9 +879,9 @@ document.getElementById('rSave').addEventListener('click',function(){
   var date=document.getElementById('rDate').value||new Date().toISOString().slice(0,10);
   if(roundType==='prestasjon'){
     var scores={};
-    document.querySelectorAll('#rBody .prow').forEach(function(row){ var id=row.dataset.id; var sf=parseInt(row.querySelector('.sf').value,10)||0; var bd=parseInt(row.querySelector('.bd').value,10)||0; scores[id]={stableford:sf,birdies:bd}; });
+    document.querySelectorAll('#rBody .prow').forEach(function(row){ var id=row.dataset.id; var sf=parseInt(row.querySelector('.sf').value,10)||0; var bd=parseInt(row.querySelector('.bd').value,10)||0; var eg=parseInt(row.querySelector('.eg').value,10)||0; var hio=parseInt(row.querySelector('.hio').value,10)||0; scores[id]={stableford:sf,birdies:bd,eagles:eg,hio:hio}; });
     sb.from('rounds').insert({type:'prestasjon',course:course,rdate:date,data:{scores:scores},created_by:ME}).then(function(){},function(){});
-    Object.keys(scores).forEach(function(id){ var s=scores[id]; var xp=s.stableford + s.birdies*10; if(xp>0) applyXp(id, xp); });
+    Object.keys(scores).forEach(function(id){ var s=scores[id]; var xp=s.stableford + s.birdies*10 + s.eagles*25 + s.hio*100; if(xp>0) applyXp(id, xp); });
   } else {
     if(!winnerSel) return;
     var teamA=players.filter(function(p){return teamAssign[p.id]==='A';}).map(function(p){return p.id;});
@@ -963,17 +966,24 @@ var ROASTS=[
 function renderRoast(){ var r=document.getElementById('roast'); if(!r)return; var i=(new Date().getDate()+(ME?ME.length:0))%ROASTS.length; r.innerHTML='<b>Caddy:</b> '+esc(ROASTS[i]); }
 
 /* ===== Achievements ===== */
+var deedData=[];
+function loadDeeds(){ if(!sb)return; sb.from('deeds').select('*').then(function(res){ if(res&&res.data)deedData=res.data; }); }
+if(sb){ loadDeeds(); sb.channel('deeds-rt').on('postgres_changes',{event:'*',schema:'public',table:'deeds'},function(){loadDeeds();}).subscribe(); }
 function renderAchievements(){
   var al=document.getElementById('achList'); if(!al)return;
-  var sf={},bd={},bc={},botc={},miss={};
-  players.forEach(function(p){sf[p.id]=0;bd[p.id]=0;bc[p.id]=0;botc[p.id]=0;miss[p.id]=0;});
-  (roundData||[]).forEach(function(r){ if(r.type==='prestasjon'&&r.data&&r.data.scores){Object.keys(r.data.scores).forEach(function(id){var s=r.data.scores[id]||{}; bd[id]=(bd[id]||0)+(s.birdies||0); sf[id]=(sf[id]||0)+(s.stableford||0);});} else if(r.type==='bigcaddy'&&r.data){var w=r.data.winner;((w==='A'?r.data.teamA:r.data.teamB)||[]).forEach(function(id){bc[id]=(bc[id]||0)+1;});} });
+  var sf={},bd={},bc={},botc={},miss={},eg={},hio={},deed={};
+  players.forEach(function(p){sf[p.id]=0;bd[p.id]=0;bc[p.id]=0;botc[p.id]=0;miss[p.id]=0;eg[p.id]=0;hio[p.id]=0;deed[p.id]={};});
+  (roundData||[]).forEach(function(r){ if(r.type==='prestasjon'&&r.data&&r.data.scores){Object.keys(r.data.scores).forEach(function(id){var s=r.data.scores[id]||{}; bd[id]=(bd[id]||0)+(s.birdies||0); sf[id]=(sf[id]||0)+(s.stableford||0); eg[id]=(eg[id]||0)+(s.eagles||0); hio[id]=(hio[id]||0)+(s.hio||0);});} else if(r.type==='bigcaddy'&&r.data){var w=r.data.winner;((w==='A'?r.data.teamA:r.data.teamB)||[]).forEach(function(id){bc[id]=(bc[id]||0)+1;});} });
   (botData||[]).forEach(function(b){ if(b.status==='bekreftet')botc[b.player_id]=(botc[b.player_id]||0)+1; });
   (missionData||[]).forEach(function(m){ if(m.status==='ferdig'&&m.result==='klart')miss[m.player_id]=(miss[m.player_id]||0)+1; });
+  (deedData||[]).forEach(function(d){ if(!deed[d.player_id])deed[d.player_id]={}; deed[d.player_id][d.type]=true; });
+  function dd(p,t){ return !!(deed[p.id]&&deed[p.id][t]); }
   function defs(p){ var lvl=levelFromXp(Number(p.xp)); return [
-    {i:'🏌️',t:'Første runde',ok:sf[p.id]>0},{i:'🐦',t:'Første birdie',ok:bd[p.id]>0},{i:'🎯',t:'5 birdies',ok:bd[p.id]>=5},
-    {i:'🃏',t:'Big Caddy-seier',ok:bc[p.id]>0},{i:'💰',t:'Første bot',ok:botc[p.id]>0},{i:'🤡',t:'5 bøter',ok:botc[p.id]>=5},
-    {i:'🕵️',t:'Oppdrag klart',ok:miss[p.id]>0},{i:'⭐',t:'Level 5',ok:lvl>=5},{i:'🔥',t:'Level 10',ok:lvl>=10},{i:'👑',t:'Level 20',ok:lvl>=20}
+    {i:'🏌️',t:'Første runde',ok:sf[p.id]>0},{i:'🐦',t:'Første birdie',ok:bd[p.id]>0},{i:'🐤',t:'5 birdies',ok:bd[p.id]>=5},
+    {i:'🦅',t:'Eagle',ok:eg[p.id]>0},{i:'🎯',t:'Hole-in-one',ok:hio[p.id]>0},
+    {i:'🃏',t:'Big Caddy',ok:bc[p.id]>0},{i:'💰',t:'Første bot',ok:botc[p.id]>0},{i:'🤡',t:'5 bøter',ok:botc[p.id]>=5},
+    {i:'🕵️',t:'Oppdrag klart',ok:miss[p.id]>0},{i:'🍺',t:'Rundespanderer',ok:dd(p,'spandere')},{i:'💧',t:'Vann-helt',ok:dd(p,'vann')},{i:'🎧',t:'Dagens DJ',ok:dd(p,'dj')},
+    {i:'⭐',t:'Level 5',ok:lvl>=5},{i:'🔥',t:'Level 10',ok:lvl>=10},{i:'👑',t:'Level 20',ok:lvl>=20}
   ]; }
   al.innerHTML=players.map(function(p){
     var badges=defs(p).map(function(b){return '<div class="badge2'+(b.ok?' on':'')+'"><div class="b2i">'+b.i+'</div><div class="b2t">'+esc(b.t)+'</div></div>';}).join('');
