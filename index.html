@@ -184,6 +184,11 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
 .fine .fn{font-size:13px;color:var(--text)} .fine .fa{font-family:'Playfair Display',serif;font-weight:800;color:var(--gold2);font-size:14px;white-space:nowrap;margin-left:10px}
 .fine.dis{opacity:.35;pointer-events:none}
 .sheet-cancel{width:100%;margin-top:16px;padding:12px;border:1px solid rgba(212,175,55,.3);border-radius:10px;background:transparent;color:var(--muted);cursor:pointer}
+.customfine{padding:12px;border-radius:9px;background:rgba(212,175,55,.05);border:1px dashed rgba(212,175,55,.45)}
+.cfhint{font-size:11px;color:var(--muted);margin-bottom:8px} .cfhint b{color:var(--gold2)}
+.customfine input{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(212,175,55,.3);background:rgba(0,0,0,.3);color:var(--cream);font-family:'Inter',sans-serif;font-size:13px}
+.cfrow{display:flex;gap:8px;margin-top:8px} .cfrow #cfAmt{flex:1}
+.cfbtn{padding:10px 20px;border:0;border-radius:8px;font-family:'Playfair Display',serif;font-weight:800;color:#1a1206;background:linear-gradient(180deg,var(--gold2),var(--gold));cursor:pointer}
 
 /* BANNER + TABBAR */
 .banner{position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; pointer-events:none; opacity:0}
@@ -490,10 +495,10 @@ document.addEventListener('click',function(e){ if(e.target&&e.target.id==='meTag
 
 /* ===== Bøtekasse ===== */
 var FINES=[
- {cat:'✈️ Reise',items:[['Forsovet / sist til gate',100],['Glemt utstyr hjemme',50],['Bag-gebyr – sjekket ikke reglene',100],['Pass- eller boarding-rot',100],['Sist ut av hotellrommet',50]]},
- {cat:'⛳ På banen',items:[['Driver i tre / OB',50],['«La meg sjekka AI»',30],['Buggy-uhell',200],['Tapt ball i eksotisk natur',30],['Brøt lokal regel',50],['300m rett i buskaset',40]]},
- {cat:'🍺 19. hull',items:[['Øl før avtalt hull',50],['Glemte å spandere tapt match',100],['Snik-protime avslørt',75],['Tapte diskusjon – fortsatte likevel',50]]},
- {cat:'🏨 Hotell & kveld',items:[['Snorking',50],['Sein til felles middag',50],['Kakse-bestilling',100],['Reklamasjon',75],['Truet med å gi vekk settet',25],['Forsvant etter ølbrillene',75]]}
+ {cat:'✈️ Reise',items:[['Forsov deg og sink hele gjengen',100],['Glemte noe livsviktig hjemme – igjen',50],['Måtte betale bagasjegebyr fordi du ikke leste reglene',100],['Rotet bort pass eller boardingkort',100],['Sist ut av rommet hver eneste morgen',50],['Ringte kona «bare for å høre» før lunsj',50],['Fikk panikk i sikkerhetskontrollen – uten å ha noe å skjule',40]]},
+ {cat:'⛳ På banen',items:[['Driver rett i skogen – som vanlig',50],['«La meg sjekka AI» midt i andres sving',30],['Krasjet bagvogna – promillen tok rattet',200],['Mistet ball og verdighet i samme slag',30],['Brøt en lokal regel du selv leste høyt',50],['Lovet 300 meter, leverte 120',40],['Kastet kølla og mente det',75],['Skyldte på vinden i blikkstille',40]]},
+ {cat:'🍺 19. hull',items:[['Åpnet øl før niende hull',50],['«Glemte» å spandere etter tapt match',100],['Avslørt for å ha snik-booket protimer',75],['Tapte diskusjonen, men ga deg aldri',50],['Drakk for å glemme scorekortet',50],['Fortalte samme historie for tredje gang',40]]},
+ {cat:'🏨 Hotell & kveld',items:[['Snorket så romkameraten vurderte utveier',50],['For sein til middag – maten kald, blikkene kaldere',50],['Bestilte kaksemat på felleskassa',100],['Sendte vinen tilbake som en ekte diva',75],['Truet med å legge opp golfen for 11. gang',25],['Forsvant i natten da ølbrillene kom på',75],['Sovnet med skoene på og angret ingenting',40]]}
 ];
 var botData=[];
 function nameOf(id){var p=players.find(function(x){return x.id===id;});return p?p.name:'?';}
@@ -512,13 +517,16 @@ function renderBotFeed(){
   var rows=botData.slice().sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);}).slice(0,30);
   if(!rows.length){ botFeed.innerHTML='<div class="fr-fine" style="text-align:center;padding:18px">Ingen bøter enda. Noen må jo begynne. 😏</div>'; return; }
   botFeed.innerHTML=rows.map(function(b){
-    var canConfirm = ME && b.status==='foreslatt' && b.given_by!==ME && (b.confirmed_by||[]).indexOf(ME)<0;
-    var chip = b.status==='bekreftet' ? '<span class="chip ok">bekreftet</span>' : '<span class="chip pend">venter</span>';
-    return '<div class="feedrow"><div class="fr-main"><b>'+esc(nameOf(b.given_by))+'</b> ga <b>'+esc(nameOf(b.player_id))+'</b><div class="fr-fine">'+esc(b.fine)+' · +'+b.amount+' kr</div></div><div class="fr-side">'+chip+(canConfirm?'<button class="confbtn" data-id="'+esc(b.id)+'">👍 Bekreft</button>':'')+'</div></div>';
+    var needed=b.custom?(players.length-1):1;
+    var have=(b.confirmed_by||[]).length;
+    var canConfirm = ME && b.status!=='bekreftet' && b.given_by!==ME && (b.confirmed_by||[]).indexOf(ME)<0;
+    var chip = b.status==='bekreftet' ? '<span class="chip ok">bekreftet</span>' : '<span class="chip pend">venter '+have+'/'+needed+'</span>';
+    var tag = b.custom ? '✍️ ' : '';
+    return '<div class="feedrow"><div class="fr-main"><b>'+esc(nameOf(b.given_by))+'</b> ga <b>'+esc(nameOf(b.player_id))+'</b><div class="fr-fine">'+tag+esc(b.fine)+' · +'+b.amount+' kr</div></div><div class="fr-side">'+chip+(canConfirm?'<button class="confbtn" data-id="'+esc(b.id)+'">👍 Bekreft</button>':'')+'</div></div>';
   }).join('');
 }
 function loadBoter(){ if(!sb)return; sb.from('boter').select('*').then(function(res){ if(res&&res.data){ botData=res.data; renderBotTotals(); renderBotFeed(); } }); }
-botFeed.addEventListener('click',function(e){ var btn=e.target.closest('.confbtn'); if(!btn||!ME)return; var id=btn.dataset.id; var b=botData.find(function(x){return String(x.id)===id;}); if(!b)return; var cb=(b.confirmed_by||[]).slice(); if(cb.indexOf(ME)<0)cb.push(ME); sb.from('boter').update({confirmed_by:cb,status:'bekreftet'}).eq('id',id).then(function(){},function(){}); });
+botFeed.addEventListener('click',function(e){ var btn=e.target.closest('.confbtn'); if(!btn||!ME)return; var id=btn.dataset.id; var b=botData.find(function(x){return String(x.id)===id;}); if(!b)return; var cb=(b.confirmed_by||[]).slice(); if(cb.indexOf(ME)<0)cb.push(ME); var needed=b.custom?(players.length-1):1; var st=cb.length>=needed?'bekreftet':'foreslatt'; sb.from('boter').update({confirmed_by:cb,status:st}).eq('id',id).then(function(){},function(){}); });
 
 var botSheet=document.getElementById('botSheet'), botWho=document.getElementById('botWho'), botFinesEl=document.getElementById('botFines'), whoSel=null;
 document.getElementById('giBot').addEventListener('click',openBotSheet);
@@ -526,11 +534,24 @@ document.getElementById('botCancel').addEventListener('click',function(){ botShe
 function openBotSheet(){
   whoSel=null;
   botWho.innerHTML=players.map(function(p){ return '<div class="w" data-id="'+p.id+'"><img src="'+p.img+'" style="object-position:'+p.op+'" alt=""><span>'+p.name+'</span></div>'; }).join('');
-  botFinesEl.innerHTML=FINES.map(function(c){ return '<div class="cat-h">'+c.cat+'</div>'+c.items.map(function(it){ return '<div class="fine dis" data-fine="'+esc(it[0])+'" data-amt="'+it[1]+'"><div class="fn">'+esc(it[0])+'</div><div class="fa">'+it[1]+' kr</div></div>'; }).join(''); }).join('');
+  botFinesEl.innerHTML=FINES.map(function(c){ return '<div class="cat-h">'+c.cat+'</div>'+c.items.map(function(it){ return '<div class="fine dis" data-fine="'+esc(it[0])+'" data-amt="'+it[1]+'"><div class="fn">'+esc(it[0])+'</div><div class="fa">'+it[1]+' kr</div></div>'; }).join(''); }).join('')
+    + '<div class="cat-h">✍️ Egen bot</div><div class="customfine"><div class="cfhint">Krever at <b>alle de tre andre</b> er enige.</div><input id="cfText" placeholder="Hva skjedde?" maxlength="90"><div class="cfrow"><input id="cfAmt" type="tel" inputmode="numeric" placeholder="kr"><button id="cfGo" class="cfbtn">Gi</button></div></div>';
   botSheet.classList.remove('hide');
 }
 botWho.addEventListener('click',function(e){ var w=e.target.closest('.w'); if(!w)return; whoSel=w.dataset.id; botWho.querySelectorAll('.w').forEach(function(x){x.classList.toggle('sel',x===w);}); botFinesEl.querySelectorAll('.fine').forEach(function(f){f.classList.remove('dis');}); });
-botFinesEl.addEventListener('click',function(e){ var f=e.target.closest('.fine'); if(!f||f.classList.contains('dis')||!whoSel||!ME)return; var fine=f.dataset.fine, amt=parseInt(f.dataset.amt,10); sb.from('boter').insert({player_id:whoSel,fine:fine,amount:amt,given_by:ME}).then(function(){},function(){}); botSheet.classList.add('hide'); });
+botFinesEl.addEventListener('click',function(e){
+  if(e.target&&e.target.id==='cfGo'){
+    if(!whoSel||!ME)return;
+    var t=(document.getElementById('cfText').value||'').trim();
+    var a=parseInt(document.getElementById('cfAmt').value,10);
+    if(!t||!a||a<0)return;
+    sb.from('boter').insert({player_id:whoSel,fine:t,amount:a,given_by:ME,custom:true}).then(function(){},function(){});
+    botSheet.classList.add('hide'); return;
+  }
+  var f=e.target.closest('.fine'); if(!f||f.classList.contains('dis')||!whoSel||!ME)return;
+  var fine=f.dataset.fine, amt=parseInt(f.dataset.amt,10);
+  sb.from('boter').insert({player_id:whoSel,fine:fine,amount:amt,given_by:ME}).then(function(){},function(){}); botSheet.classList.add('hide');
+});
 
 if(sb){ loadBoter(); sb.channel('boter-rt').on('postgres_changes',{event:'*',schema:'public',table:'boter'},function(){ loadBoter(); }).subscribe(); }
 </script>
