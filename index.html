@@ -208,6 +208,12 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
 .emptym{text-align:center;color:var(--muted);font-size:12px;padding:14px}
 
 /* RUNDER */
+.bigbtn2{width:100%;padding:14px;border-radius:12px;cursor:pointer;font-family:'Playfair Display',serif;font-weight:800;font-size:15px;color:var(--cream);background:rgba(212,175,55,.08);border:1px solid rgba(212,175,55,.4);margin:0 0 4px}
+.bigbtn2:active{transform:scale(.98)}
+.ovopts{display:flex;flex-direction:column;gap:8px}
+.ovbtn{display:flex;justify-content:space-between;align-items:center;padding:14px;border-radius:10px;border:1px solid rgba(212,175,55,.3);background:rgba(212,175,55,.05);color:var(--cream);font-size:15px;font-weight:600;cursor:pointer}
+.ovbtn small{color:var(--gold2);font-weight:700}
+.ovbtn:active{background:rgba(212,175,55,.15)}
 .rtype{display:flex;gap:8px}
 .rtbtn{flex:1;padding:12px 8px;border-radius:9px;border:1px solid rgba(212,175,55,.3);background:rgba(212,175,55,.05);color:var(--cream);font-weight:600;font-size:12px;cursor:pointer}
 .rtbtn.sel{border-color:var(--gold);background:rgba(212,175,55,.16)}
@@ -363,8 +369,9 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
   <section class="screen" id="screen-runder">
     <div class="hdr"><div class="brand"><div class="b1">Bogey's &amp; Slice</div><div class="b2">Runder &amp; score</div></div></div>
     <div class="pad">
-      <button id="nyRunde" class="bigbtn">＋ Ny runde</button>
-      <div class="sec-h"><div class="t">Rundene</div><div class="s">hele turen</div></div>
+      <button id="nyRunde" class="bigbtn">＋ Ny runde (på tur)</button>
+      <button id="nyOv" class="bigbtn2">＋ Øvingsøkt (før tur)</button>
+      <div class="sec-h"><div class="t">Logg</div><div class="s">hele turen</div></div>
       <div id="roundList"></div>
     </div>
   </section>
@@ -485,6 +492,20 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
     <div class="sheet-lab">Hvilken bot?</div>
     <div class="sheet-fines" id="botFines"></div>
     <button id="botCancel" class="sheet-cancel">Avbryt</button>
+  </div>
+</div>
+
+<div id="ovSheet" class="sheet hide">
+  <div class="sheet-card">
+    <div class="sheet-title">Øvingsøkt før turen 🏋️</div>
+    <div class="sheet-lab">Hva gjorde du?</div>
+    <div class="ovopts">
+      <button class="ovbtn" data-kind="18" data-xp="15">⛳ 18 hull <small>+15 XP</small></button>
+      <button class="ovbtn" data-kind="9" data-xp="10">⛳ 9 hull <small>+10 XP</small></button>
+      <button class="ovbtn" data-kind="range" data-xp="5">🏌️ Range-økt <small>+5 XP</small></button>
+      <button class="ovbtn" data-kind="sim" data-xp="5">🖥️ Sim-økt <small>+5 XP</small></button>
+    </div>
+    <button id="ovCancel" class="sheet-cancel">Avbryt</button>
   </div>
 </div>
 
@@ -896,14 +917,21 @@ function renderRounds(){
   var rows=roundData.slice().sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);});
   if(!rows.length){ roundList.innerHTML='<div class="emptym">Ingen runder logget enda. Legg til den første! ⛳</div>'; return; }
   roundList.innerHTML=rows.map(function(r){
-    var badge = r.type==='prestasjon'?'🏌️ Prestasjon':'🃏 Big Caddy';
+    var badge = r.type==='prestasjon'?'🏌️ Prestasjon':(r.type==='bigcaddy'?'🃏 Big Caddy':'🏋️ Øving');
     var sum='';
     if(r.type==='prestasjon' && r.data && r.data.scores){ var best=null; Object.keys(r.data.scores).forEach(function(id){var s=r.data.scores[id]; if(best===null||s.stableford>best.v)best={id:id,v:s.stableford};}); sum = best? ('Best: '+esc(nameOf(best.id))+' · '+best.v+' poeng') : ''; }
-    else if(r.data){ var w=r.data.winner; var team=(w==='A'?r.data.teamA:r.data.teamB)||[]; sum='Vinner: Lag '+w+' ('+team.map(function(id){return esc(nameOf(id));}).join(' & ')+')'; }
+    else if(r.type==='bigcaddy' && r.data){ var w=r.data.winner; var team=(w==='A'?r.data.teamA:r.data.teamB)||[]; sum='Vinner: Lag '+w+' ('+team.map(function(id){return esc(nameOf(id));}).join(' & ')+')'; }
+    else if(r.type==='ovelse' && r.data){ var kinds={'18':'18 hull','9':'9 hull','range':'Range-økt','sim':'Sim-økt'}; sum=esc(nameOf(r.data.by))+' · '+(kinds[r.data.kind]||esc(r.data.kind||'')); }
     return '<div class="rcard"><div class="rt"><span class="rbadge">'+badge+'</span><span class="msub">'+esc(r.rdate||'')+'</span></div><div class="rsum"><b>'+esc(r.course||'')+'</b></div><div class="msub">'+sum+'</div></div>';
   }).join('');
 }
 if(sb){ loadRounds(); sb.channel('rounds-rt').on('postgres_changes',{event:'*',schema:'public',table:'rounds'},function(){ loadRounds(); }).subscribe(); }
+
+/* ===== Øvingsøkt (før tur) ===== */
+var ovSheet=document.getElementById('ovSheet');
+document.getElementById('nyOv').addEventListener('click',function(){ if(!ME)return; ovSheet.classList.remove('hide'); });
+document.getElementById('ovCancel').addEventListener('click',function(){ ovSheet.classList.add('hide'); });
+document.querySelector('.ovopts').addEventListener('click',function(e){ var b=e.target.closest('.ovbtn'); if(!b||!ME||!sb)return; var kind=b.dataset.kind, xp=parseInt(b.dataset.xp,10)||0; sb.from('rounds').insert({type:'ovelse',rdate:new Date().toISOString().slice(0,10),data:{kind:kind,by:ME},created_by:ME}).then(function(){},function(){}); applyXp(ME,xp); ovSheet.classList.add('hide'); });
 
 /* ===== Seremoni ===== */
 function renderSeremoni(){
