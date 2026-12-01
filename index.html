@@ -289,6 +289,12 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
 .photocell img{width:100%;display:block;aspect-ratio:1;object-fit:cover}
 .phmeta{font-size:10px;color:var(--muted);padding:6px 8px;display:flex;justify-content:space-between;align-items:center;gap:6px}
 .phdel{background:transparent;border:0;color:var(--muted);cursor:pointer;font-size:12px}
+.scbtn{display:flex;align-items:center;gap:8px;justify-content:center;width:100%;margin-top:4px;padding:11px;border-radius:10px;border:1px dashed rgba(212,175,55,.45);background:rgba(212,175,55,.06);color:var(--gold,#d4af37);font-size:13px;font-weight:600;cursor:pointer}
+.scprev{margin-top:8px}
+.scprev img{width:100%;max-height:220px;object-fit:contain;border-radius:10px;border:1px solid rgba(212,175,55,.25);background:rgba(0,0,0,.25);display:block}
+.scdel{margin-top:6px;background:transparent;border:0;color:var(--muted);cursor:pointer;font-size:12px;text-decoration:underline}
+.rshot{display:flex;align-items:center;gap:8px;margin-top:8px;text-decoration:none;color:var(--muted);font-size:11px}
+.rshot img{width:46px;height:46px;object-fit:cover;border-radius:8px;border:1px solid rgba(212,175,55,.3)}
 
 /* BANNER + TABBAR */
 .banner{position:fixed; inset:0; z-index:50; display:flex; align-items:center; justify-content:center; pointer-events:none; opacity:0}
@@ -880,16 +886,42 @@ document.getElementById('xpGo').addEventListener('click',function(){ if(!xpWhoSe
 
 /* ===== Runder & score ===== */
 var roundType='prestasjon', roundData=[], teamAssign={}, winnerSel=null;
+var scorecardUrl='', scorecardPath='';
 var roundSheet=document.getElementById('roundSheet'), roundList=document.getElementById('roundList'), rBodyEl=document.getElementById('rBody');
+function scorecardHTML(){
+  return '<div class="sheet-lab">Scorekort (valgfritt)</div>'+
+    '<label class="scbtn" id="scLabel">📸 <span id="scTxt">Legg ved bilde av scorekortet</span>'+
+    '<input id="scInput" type="file" accept="image/*" style="display:none"></label>'+
+    '<div id="scPrev"></div>';
+}
+function wireScorecard(){
+  var inp=document.getElementById('scInput'); if(!inp)return;
+  inp.addEventListener('change',function(e){
+    var file=e.target.files&&e.target.files[0]; if(!file||!sb||!ME)return;
+    var txt=document.getElementById('scTxt'); if(txt)txt.textContent='Laster opp...';
+    var ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';
+    var path='scorekort_'+Date.now()+'_'+Math.random().toString(36).slice(2,8)+'.'+ext;
+    sb.storage.from('bilder').upload(path,file).then(function(res){
+      if(res&&res.error){ if(txt)txt.textContent='Opplasting feilet – prøv igjen'; return; }
+      var pub=sb.storage.from('bilder').getPublicUrl(path); scorecardUrl=(pub&&pub.data&&pub.data.publicUrl)||''; scorecardPath=path;
+      if(txt)txt.textContent='Scorekort vedlagt ✓';
+      var pv=document.getElementById('scPrev'); if(pv)pv.innerHTML='<div class="scprev"><img src="'+esc(scorecardUrl)+'" alt=""><button type="button" class="scdel" id="scDel">Fjern</button></div>';
+      var del=document.getElementById('scDel'); if(del)del.addEventListener('click',function(){ if(scorecardPath)sb.storage.from('bilder').remove([scorecardPath]).then(function(){},function(){}); scorecardUrl=''; scorecardPath=''; pv.innerHTML=''; if(txt)txt.textContent='Legg ved bilde av scorekortet'; });
+    },function(){ if(txt)txt.textContent='Opplasting feilet – prøv igjen'; });
+    e.target.value='';
+  });
+}
 function renderRBody(){
+  scorecardUrl=''; scorecardPath='';
   if(roundType==='prestasjon'){
     rBodyEl.innerHTML='<div class="sheet-lab">Stableford · 🐦 birdie · 🦅 eagle · ⛳ HIO</div>'+players.map(function(p){
       return '<div class="prow" data-id="'+p.id+'"><img src="'+p.img+'" style="object-position:'+p.op+'"><div class="pn">'+p.name+'</div><input class="sf" type="tel" inputmode="numeric" placeholder="Stbl"><input class="bd" type="tel" inputmode="numeric" placeholder="🐦"><input class="eg" type="tel" inputmode="numeric" placeholder="🦅"><input class="hio" type="tel" inputmode="numeric" placeholder="⛳"></div>';
-    }).join('');
+    }).join('')+scorecardHTML();
+    wireScorecard();
   } else {
     teamAssign={}; players.forEach(function(p,i){teamAssign[p.id]=i<2?'A':'B';}); winnerSel=null;
-    rBodyEl.innerHTML='<div class="sheet-lab">Lag (trykk for å bytte A/B)</div><div class="teamrow" id="teamRow"></div><div class="sheet-lab">Vinnerlag</div><div class="winsel"><button class="winbtn" data-w="A">Lag A</button><button class="winbtn" data-w="B">Lag B</button></div>';
-    renderTeams();
+    rBodyEl.innerHTML='<div class="sheet-lab">Lag (trykk for å bytte A/B)</div><div class="teamrow" id="teamRow"></div><div class="sheet-lab">Vinnerlag</div><div class="winsel"><button class="winbtn" data-w="A">Lag A</button><button class="winbtn" data-w="B">Lag B</button></div>'+scorecardHTML();
+    renderTeams(); wireScorecard();
   }
 }
 function renderTeams(){ var tr=document.getElementById('teamRow'); if(!tr)return; tr.innerHTML=players.map(function(p){var t=teamAssign[p.id]; return '<div class="tp '+t+'" data-id="'+p.id+'"><img src="'+p.img+'" style="object-position:'+p.op+'"><span>'+p.name+'</span><div class="tbadge">Lag '+t+'</div></div>';}).join(''); }
@@ -907,13 +939,13 @@ document.getElementById('rSave').addEventListener('click',function(){
   if(roundType==='prestasjon'){
     var scores={};
     document.querySelectorAll('#rBody .prow').forEach(function(row){ var id=row.dataset.id; var sf=parseInt(row.querySelector('.sf').value,10)||0; var bd=parseInt(row.querySelector('.bd').value,10)||0; var eg=parseInt(row.querySelector('.eg').value,10)||0; var hio=parseInt(row.querySelector('.hio').value,10)||0; scores[id]={stableford:sf,birdies:bd,eagles:eg,hio:hio}; });
-    sb.from('rounds').insert({type:'prestasjon',course:course,rdate:date,data:{scores:scores},created_by:ME}).then(function(){},function(){});
+    sb.from('rounds').insert({type:'prestasjon',course:course,rdate:date,data:{scores:scores,scorecard:scorecardUrl,scorecard_path:scorecardPath},created_by:ME}).then(function(){},function(){});
     Object.keys(scores).forEach(function(id){ var s=scores[id]; var xp=s.stableford + s.birdies*10 + s.eagles*25 + s.hio*100; if(xp>0) applyXp(id, xp); });
   } else {
     if(!winnerSel) return;
     var teamA=players.filter(function(p){return teamAssign[p.id]==='A';}).map(function(p){return p.id;});
     var teamB=players.filter(function(p){return teamAssign[p.id]==='B';}).map(function(p){return p.id;});
-    sb.from('rounds').insert({type:'bigcaddy',course:course,rdate:date,data:{teamA:teamA,teamB:teamB,winner:winnerSel},created_by:ME}).then(function(){},function(){});
+    sb.from('rounds').insert({type:'bigcaddy',course:course,rdate:date,data:{teamA:teamA,teamB:teamB,winner:winnerSel,scorecard:scorecardUrl,scorecard_path:scorecardPath},created_by:ME}).then(function(){},function(){});
     (winnerSel==='A'?teamA:teamB).forEach(function(id){ applyXp(id, 20); });
   }
   roundSheet.classList.add('hide');
@@ -928,7 +960,8 @@ function renderRounds(){
     if(r.type==='prestasjon' && r.data && r.data.scores){ var best=null; Object.keys(r.data.scores).forEach(function(id){var s=r.data.scores[id]; if(best===null||s.stableford>best.v)best={id:id,v:s.stableford};}); sum = best? ('Best: '+esc(nameOf(best.id))+' · '+best.v+' poeng') : ''; }
     else if(r.type==='bigcaddy' && r.data){ var w=r.data.winner; var team=(w==='A'?r.data.teamA:r.data.teamB)||[]; sum='Vinner: Lag '+w+' ('+team.map(function(id){return esc(nameOf(id));}).join(' & ')+')'; }
     else if(r.type==='ovelse' && r.data){ var kinds={'18':'18 hull','9':'9 hull','range':'Range-økt','sim':'Sim-økt'}; sum=esc(nameOf(r.data.by))+' · '+(kinds[r.data.kind]||esc(r.data.kind||'')); }
-    return '<div class="rcard"><div class="rt"><span class="rbadge">'+badge+'</span><span class="msub">'+esc(r.rdate||'')+'</span></div><div class="rsum"><b>'+esc(r.course||'')+'</b></div><div class="msub">'+sum+'</div></div>';
+    var shot=(r.data&&r.data.scorecard)? '<a class="rshot" href="'+esc(r.data.scorecard)+'" target="_blank" rel="noopener"><img src="'+esc(r.data.scorecard)+'" alt="Scorekort" loading="lazy"><span>📸 Scorekort</span></a>' : '';
+    return '<div class="rcard"><div class="rt"><span class="rbadge">'+badge+'</span><span class="msub">'+esc(r.rdate||'')+'</span></div><div class="rsum"><b>'+esc(r.course||'')+'</b></div><div class="msub">'+sum+'</div>'+shot+'</div>';
   }).join('');
 }
 if(sb){ loadRounds(); sb.channel('rounds-rt').on('postgres_changes',{event:'*',schema:'public',table:'rounds'},function(){ loadRounds(); }).subscribe(); }
