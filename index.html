@@ -221,8 +221,19 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
 .ovbtn small{color:var(--gold2);font-weight:700}
 .ovbtn:active{background:rgba(212,175,55,.15)}
 .rtype{display:flex;gap:8px}
-.rtbtn{flex:1;padding:12px 8px;border-radius:9px;border:1px solid rgba(212,175,55,.3);background:rgba(212,175,55,.05);color:var(--cream);font-weight:600;font-size:12px;cursor:pointer}
+.rtype{display:flex;flex-wrap:wrap;gap:6px}
+.rtbtn{flex:1;min-width:30%;padding:12px 6px;border-radius:9px;border:1px solid rgba(212,175,55,.3);background:rgba(212,175,55,.05);color:var(--cream);font-weight:600;font-size:12px;cursor:pointer}
 .rtbtn.sel{border-color:var(--gold);background:rgba(212,175,55,.16)}
+.sbgames{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.sbgame{padding:7px 11px;border-radius:20px;border:1px solid rgba(212,175,55,.3);background:rgba(212,175,55,.05);color:var(--cream);font-size:12px;cursor:pointer}
+.sbgame.sel{border-color:var(--gold);background:rgba(212,175,55,.2);color:var(--gold2);font-weight:600}
+.sbwrap{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.sbw{display:flex;align-items:center;gap:7px;padding:7px 12px 7px 7px;border-radius:24px;border:1px solid rgba(212,175,55,.25);background:rgba(255,255,255,.03);color:var(--cream);font-size:13px;cursor:pointer}
+.sbw img{width:28px;height:28px;border-radius:50%;object-fit:cover}
+.sbw.sel{border-color:var(--gold);background:rgba(212,175,55,.18);color:var(--gold2);font-weight:600}
+.sbbig{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:13px;color:var(--cream)}
+.sbbig input{width:18px;height:18px;accent-color:var(--gold)}
+.sbhint{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4}
 .rinput{width:100%;padding:11px;border-radius:9px;border:1px solid rgba(212,175,55,.3);background:rgba(0,0,0,.3);color:var(--cream);font-family:'Inter',sans-serif;font-size:14px}
 .prow{display:flex;align-items:center;gap:6px;margin-top:8px}
 .prow img{width:30px;height:30px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold);flex-shrink:0}
@@ -586,8 +597,9 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
     <div class="sheet-title">Ny runde</div>
     <div class="sheet-lab">Type</div>
     <div class="rtype">
-      <button class="rtbtn sel" data-type="prestasjon">🏌️ Runde 1 · Prestasjon</button>
-      <button class="rtbtn" data-type="bigcaddy">🃏 Runde 2 · Big Caddy</button>
+      <button class="rtbtn sel" data-type="prestasjon">🏌️ Prestasjon</button>
+      <button class="rtbtn" data-type="bigcaddy">🃏 Big Caddy</button>
+      <button class="rtbtn" data-type="sandbagger">🎲 Sandbagger</button>
     </div>
     <div class="sheet-lab">Bane</div>
     <input id="rCourse" class="rinput" placeholder="Banenavn">
@@ -950,6 +962,31 @@ document.getElementById('xpGo').addEventListener('click',function(){ if(!xpWhoSe
 /* ===== Runder & score ===== */
 var roundType='prestasjon', roundData=[], teamAssign={}, winnerSel=null;
 var scorecardUrl='', scorecardPath='';
+var sbGame='stableford', sbWinners={};
+var SBGAMES=[
+ {k:'stableford',n:'Stableford',mode:'perf'},
+ {k:'wolf',n:'Wolf',mode:'match'},
+ {k:'nassau',n:'Nassau',mode:'match'},
+ {k:'skins',n:'Skins',mode:'match'},
+ {k:'banker',n:'Banker',mode:'match'},
+ {k:'nines',n:'Nines',mode:'match'},
+ {k:'highlow',n:'High-Low',mode:'match'},
+ {k:'rabbit',n:'Rabbit',mode:'match'},
+ {k:'scramble',n:'Scramble',mode:'match'},
+ {k:'sixes',n:'Sixes',mode:'match'},
+ {k:'rulechange',n:'Rule Change',mode:'match'},
+ {k:'bbb',n:'Bingo B.B.',mode:'match'},
+ {k:'joker',n:'Joker',mode:'match'},
+ {k:'annet',n:'Annet',mode:'match'}
+];
+function sbDef(){ return SBGAMES.filter(function(g){return g.k===sbGame;})[0]||{k:sbGame,n:'Sandbagger',mode:'match'}; }
+function perfRowsHTML(){ return '<div class="sheet-lab">Stableford · 🐦 birdie · 🦅 eagle · ⛳ HIO</div>'+players.map(function(p){ return '<div class="prow" data-id="'+p.id+'"><img src="'+p.img+'" style="object-position:'+p.op+'"><div class="pn">'+p.name+'</div><input class="sf" type="tel" inputmode="numeric" placeholder="Stbl"><input class="bd" type="tel" inputmode="numeric" placeholder="🐦"><input class="eg" type="tel" inputmode="numeric" placeholder="🦅"><input class="hio" type="tel" inputmode="numeric" placeholder="⛳"></div>'; }).join(''); }
+function collectScores(){ var scores={}; document.querySelectorAll('#rBody .prow').forEach(function(row){ var id=row.dataset.id; scores[id]={stableford:parseInt(row.querySelector('.sf').value,10)||0,birdies:parseInt(row.querySelector('.bd').value,10)||0,eagles:parseInt(row.querySelector('.eg').value,10)||0,hio:parseInt(row.querySelector('.hio').value,10)||0}; }); return scores; }
+function renderSbGames(){ var el=document.getElementById('sbGames'); if(!el)return; el.innerHTML=SBGAMES.map(function(g){ return '<div class="sbgame'+(g.k===sbGame?' sel':'')+'" data-k="'+g.k+'">'+esc(g.n)+'</div>'; }).join(''); }
+function renderSbInner(){ var el=document.getElementById('sbInner'); if(!el)return; var g=sbDef();
+  if(g.mode==='perf'){ el.innerHTML=perfRowsHTML()+'<div class="sbhint">Prestasjons-spill → XP av stableford + bonus for birdie/eagle/hole-in-one.</div>'; }
+  else { el.innerHTML='<div class="sheet-lab">Hvem vant '+esc(g.n)+'? (velg én eller flere)</div><div class="sbwrap">'+players.map(function(p){ return '<div class="sbw'+(sbWinners[p.id]?' sel':'')+'" data-id="'+p.id+'"><img src="'+p.img+'" style="object-position:'+p.op+'">'+esc(p.name)+'</div>'; }).join('')+'</div><label class="sbbig"><input type="checkbox" id="sbBig"> Overlegen seier (+10 XP)</label><div class="sbhint">Vinner(e) får +20 XP (+10 ekstra ved overlegen seier).</div>'; }
+}
 var roundSheet=document.getElementById('roundSheet'), roundList=document.getElementById('roundList'), rBodyEl=document.getElementById('rBody');
 function scorecardHTML(){
   return '<div class="sheet-lab">Scorekort (valgfritt)</div>'+
@@ -977,10 +1014,12 @@ function wireScorecard(){
 function renderRBody(){
   scorecardUrl=''; scorecardPath='';
   if(roundType==='prestasjon'){
-    rBodyEl.innerHTML='<div class="sheet-lab">Stableford · 🐦 birdie · 🦅 eagle · ⛳ HIO</div>'+players.map(function(p){
-      return '<div class="prow" data-id="'+p.id+'"><img src="'+p.img+'" style="object-position:'+p.op+'"><div class="pn">'+p.name+'</div><input class="sf" type="tel" inputmode="numeric" placeholder="Stbl"><input class="bd" type="tel" inputmode="numeric" placeholder="🐦"><input class="eg" type="tel" inputmode="numeric" placeholder="🦅"><input class="hio" type="tel" inputmode="numeric" placeholder="⛳"></div>';
-    }).join('')+scorecardHTML();
+    rBodyEl.innerHTML=perfRowsHTML()+scorecardHTML();
     wireScorecard();
+  } else if(roundType==='sandbagger'){
+    sbGame='stableford'; sbWinners={};
+    rBodyEl.innerHTML='<div class="sheet-lab">Sandbagger-spill</div><div class="sbgames" id="sbGames"></div><div id="sbInner"></div>'+scorecardHTML();
+    renderSbGames(); renderSbInner(); wireScorecard();
   } else {
     teamAssign={}; players.forEach(function(p,i){teamAssign[p.id]=i<2?'A':'B';}); winnerSel=null;
     rBodyEl.innerHTML='<div class="sheet-lab">Lag (trykk for å bytte A/B)</div><div class="teamrow" id="teamRow"></div><div class="sheet-lab">Vinnerlag</div><div class="winsel"><button class="winbtn" data-w="A">Lag A</button><button class="winbtn" data-w="B">Lag B</button></div>'+scorecardHTML();
@@ -992,6 +1031,8 @@ document.getElementById('nyRunde').addEventListener('click',function(){ roundTyp
 document.getElementById('rCancel').addEventListener('click',function(){ roundSheet.classList.add('hide'); });
 document.querySelector('.rtype').addEventListener('click',function(e){ var b=e.target.closest('.rtbtn'); if(!b)return; roundType=b.dataset.type; document.querySelectorAll('.rtbtn').forEach(function(x){x.classList.toggle('sel',x===b);}); renderRBody(); });
 rBodyEl.addEventListener('click',function(e){
+  var g=e.target.closest('.sbgame'); if(g){ sbGame=g.dataset.k; sbWinners={}; renderSbGames(); renderSbInner(); return; }
+  var sw=e.target.closest('.sbw'); if(sw){ var sid=sw.dataset.id; sbWinners[sid]=!sbWinners[sid]; sw.classList.toggle('sel'); return; }
   var tp=e.target.closest('.tp'); if(tp){ var id=tp.dataset.id; teamAssign[id]=teamAssign[id]==='A'?'B':'A'; renderTeams(); return; }
   var w=e.target.closest('.winbtn'); if(w){ winnerSel=w.dataset.w; document.querySelectorAll('.winbtn').forEach(function(x){x.classList.toggle('sel',x===w);}); return; }
 });
@@ -1000,10 +1041,22 @@ document.getElementById('rSave').addEventListener('click',function(){
   var course=(document.getElementById('rCourse').value||'Ukjent bane').trim();
   var date=document.getElementById('rDate').value||new Date().toISOString().slice(0,10);
   if(roundType==='prestasjon'){
-    var scores={};
-    document.querySelectorAll('#rBody .prow').forEach(function(row){ var id=row.dataset.id; var sf=parseInt(row.querySelector('.sf').value,10)||0; var bd=parseInt(row.querySelector('.bd').value,10)||0; var eg=parseInt(row.querySelector('.eg').value,10)||0; var hio=parseInt(row.querySelector('.hio').value,10)||0; scores[id]={stableford:sf,birdies:bd,eagles:eg,hio:hio}; });
+    var scores=collectScores();
     sb.from('rounds').insert({type:'prestasjon',course:course,rdate:date,data:{scores:scores,scorecard:scorecardUrl,scorecard_path:scorecardPath},created_by:ME}).then(function(){},function(){});
     Object.keys(scores).forEach(function(id){ var s=scores[id]; var xp=s.stableford + s.birdies*10 + s.eagles*25 + s.hio*100; if(xp>0) applyXp(id, xp); });
+  } else if(roundType==='sandbagger'){
+    var g=sbDef();
+    if(g.mode==='perf'){
+      var ss=collectScores();
+      sb.from('rounds').insert({type:'sandbagger',course:course,rdate:date,data:{game:g.k,gameName:g.n,mode:'perf',scores:ss,scorecard:scorecardUrl,scorecard_path:scorecardPath},created_by:ME}).then(function(){},function(){});
+      Object.keys(ss).forEach(function(id){ var s=ss[id]; var xp=s.stableford + s.birdies*10 + s.eagles*25 + s.hio*100; if(xp>0) applyXp(id, xp); });
+    } else {
+      var winners=players.filter(function(p){return sbWinners[p.id];}).map(function(p){return p.id;});
+      if(!winners.length){ alert('Velg minst én vinner.'); return; }
+      var big=document.getElementById('sbBig')&&document.getElementById('sbBig').checked;
+      sb.from('rounds').insert({type:'sandbagger',course:course,rdate:date,data:{game:g.k,gameName:g.n,mode:'match',winners:winners,big:!!big,scorecard:scorecardUrl,scorecard_path:scorecardPath},created_by:ME}).then(function(){},function(){});
+      winners.forEach(function(id){ applyXp(id, 20 + (big?10:0)); });
+    }
   } else {
     if(!winnerSel) return;
     var teamA=players.filter(function(p){return teamAssign[p.id]==='A';}).map(function(p){return p.id;});
@@ -1018,10 +1071,11 @@ function renderRounds(){
   var rows=roundData.filter(function(r){return r.type!=='ovelse';}).sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);});
   if(!rows.length){ roundList.innerHTML='<div class="emptym">Ingen runder logget enda. Legg til den første! ⛳</div>'; return; }
   roundList.innerHTML=rows.map(function(r){
-    var badge = r.type==='prestasjon'?'🏌️ Prestasjon':(r.type==='bigcaddy'?'🃏 Big Caddy':'🏋️ Øving');
+    var badge = r.type==='prestasjon'?'🏌️ Prestasjon':(r.type==='bigcaddy'?'🃏 Big Caddy':(r.type==='sandbagger'?('🎲 '+esc((r.data&&r.data.gameName)||'Sandbagger')):'🏋️ Øving'));
     var sum='';
-    if(r.type==='prestasjon' && r.data && r.data.scores){ var best=null; Object.keys(r.data.scores).forEach(function(id){var s=r.data.scores[id]; if(best===null||s.stableford>best.v)best={id:id,v:s.stableford};}); sum = best? ('Best: '+esc(nameOf(best.id))+' · '+best.v+' poeng') : ''; }
+    if((r.type==='prestasjon'||(r.type==='sandbagger'&&r.data&&r.data.mode==='perf')) && r.data && r.data.scores){ var best=null; Object.keys(r.data.scores).forEach(function(id){var s=r.data.scores[id]; if(best===null||s.stableford>best.v)best={id:id,v:s.stableford};}); sum = best? ('Best: '+esc(nameOf(best.id))+' · '+best.v+' poeng') : ''; }
     else if(r.type==='bigcaddy' && r.data){ var w=r.data.winner; var team=(w==='A'?r.data.teamA:r.data.teamB)||[]; sum='Vinner: Lag '+w+' ('+team.map(function(id){return esc(nameOf(id));}).join(' & ')+')'; }
+    else if(r.type==='sandbagger' && r.data && r.data.mode==='match'){ sum='Vinner: '+((r.data.winners||[]).map(function(id){return esc(nameOf(id));}).join(' & ')||'–')+(r.data.big?' · overlegen 💪':''); }
     else if(r.type==='ovelse' && r.data){ var kinds={'18':'18 hull','9':'9 hull','range':'Range-økt','sim':'Sim-økt'}; sum=esc(nameOf(r.data.by))+' · '+(kinds[r.data.kind]||esc(r.data.kind||'')); }
     var shot=(r.data&&r.data.scorecard)? '<a class="rshot" href="'+esc(r.data.scorecard)+'" target="_blank" rel="noopener"><img src="'+esc(r.data.scorecard)+'" alt="Scorekort" loading="lazy"><span>📸 Scorekort</span></a>' : '';
     return '<div class="rcard"><div class="rt"><span class="rbadge">'+badge+'</span><span class="msub">'+esc(r.rdate||'')+'</span></div><div class="rsum"><b>'+esc(r.course||'')+'</b></div><div class="msub">'+sum+'</div>'+shot+'</div>';
@@ -1038,11 +1092,12 @@ document.querySelector('.ovopts').addEventListener('click',function(e){ var b=e.
 /* ===== Seremoni ===== */
 function renderSeremoni(){
   var al=document.getElementById('awardList'); if(!al)return;
-  var xpMap={},sfMap={},bdMap={},bcMap={},botKr={},botCnt={},divaCnt={},treCnt={},missMap={};
+  var xpMap={},sfMap={},bdMap={},bcMap={},sbMap={},botKr={},botCnt={},divaCnt={},treCnt={},missMap={};
   players.forEach(function(p){xpMap[p.id]=Number(p.xp)||0;});
   (roundData||[]).forEach(function(r){
-    if(r.type==='prestasjon'&&r.data&&r.data.scores){Object.keys(r.data.scores).forEach(function(id){var s=r.data.scores[id]||{}; sfMap[id]=(sfMap[id]||0)+(s.stableford||0); bdMap[id]=(bdMap[id]||0)+(s.birdies||0);});}
+    if((r.type==='prestasjon'||(r.type==='sandbagger'&&r.data&&r.data.mode==='perf'))&&r.data&&r.data.scores){Object.keys(r.data.scores).forEach(function(id){var s=r.data.scores[id]||{}; sfMap[id]=(sfMap[id]||0)+(s.stableford||0); bdMap[id]=(bdMap[id]||0)+(s.birdies||0);});}
     else if(r.type==='bigcaddy'&&r.data){var w=r.data.winner; var team=(w==='A'?r.data.teamA:r.data.teamB)||[]; team.forEach(function(id){bcMap[id]=(bcMap[id]||0)+1;});}
+    else if(r.type==='sandbagger'&&r.data&&r.data.mode==='match'){ (r.data.winners||[]).forEach(function(id){sbMap[id]=(sbMap[id]||0)+1;}); }
   });
   (botData||[]).forEach(function(b){ if(b.status==='bekreftet'){ botKr[b.player_id]=(botKr[b.player_id]||0)+b.amount; botCnt[b.player_id]=(botCnt[b.player_id]||0)+1; var f=(b.fine||'').toLowerCase(); if(f.indexOf('diva')>=0||f.indexOf('reklamasjon')>=0||f.indexOf('vinen')>=0)divaCnt[b.player_id]=(divaCnt[b.player_id]||0)+1; if(f.indexOf('skog')>=0||f.indexOf('buskas')>=0||f.indexOf(' ob')>=0||f.indexOf('tre ')>=0)treCnt[b.player_id]=(treCnt[b.player_id]||0)+1; } });
   (missionData||[]).forEach(function(m){ if(m.status==='ferdig'&&m.result==='klart')missMap[m.player_id]=(missMap[m.player_id]||0)+1; });
@@ -1054,6 +1109,7 @@ function renderSeremoni(){
    {ic:'👑',t:'Turmesteren',s:'Mest total XP',m:xpMap,u:'XP',always:true},
    {ic:'🏌️',t:'Golfmesteren',s:'Best Stableford totalt',m:sfMap,u:'p'},
    {ic:'🃏',t:'Big Caddy-kongen',s:'Flest seire runde 2',m:bcMap,u:'seire'},
+   {ic:'🎲',t:'Sandbagger-mesteren',s:'Flest Sandbagger-seire',m:sbMap,u:'seire'},
    {ic:'🐦',t:'Birdie-maskinen',s:'Flest birdies',m:bdMap,u:'birdies'},
    {ic:'💰',t:'Bøtekongen',s:'Flest bøte-kroner',m:botKr,u:'kr'},
    {ic:'🤡',t:'Klovnepokalen',s:'Flest bøter',m:botCnt,u:'bøter'},
@@ -1106,7 +1162,7 @@ function renderAchievements(){
   var al=document.getElementById('achList'); if(!al)return;
   var sf={},bd={},bc={},botc={},miss={},eg={},hio={},deed={};
   players.forEach(function(p){sf[p.id]=0;bd[p.id]=0;bc[p.id]=0;botc[p.id]=0;miss[p.id]=0;eg[p.id]=0;hio[p.id]=0;deed[p.id]={};});
-  (roundData||[]).forEach(function(r){ if(r.type==='prestasjon'&&r.data&&r.data.scores){Object.keys(r.data.scores).forEach(function(id){var s=r.data.scores[id]||{}; bd[id]=(bd[id]||0)+(s.birdies||0); sf[id]=(sf[id]||0)+(s.stableford||0); eg[id]=(eg[id]||0)+(s.eagles||0); hio[id]=(hio[id]||0)+(s.hio||0);});} else if(r.type==='bigcaddy'&&r.data){var w=r.data.winner;((w==='A'?r.data.teamA:r.data.teamB)||[]).forEach(function(id){bc[id]=(bc[id]||0)+1;});} });
+  (roundData||[]).forEach(function(r){ if((r.type==='prestasjon'||(r.type==='sandbagger'&&r.data&&r.data.mode==='perf'))&&r.data&&r.data.scores){Object.keys(r.data.scores).forEach(function(id){var s=r.data.scores[id]||{}; bd[id]=(bd[id]||0)+(s.birdies||0); sf[id]=(sf[id]||0)+(s.stableford||0); eg[id]=(eg[id]||0)+(s.eagles||0); hio[id]=(hio[id]||0)+(s.hio||0);});} else if(r.type==='bigcaddy'&&r.data){var w=r.data.winner;((w==='A'?r.data.teamA:r.data.teamB)||[]).forEach(function(id){bc[id]=(bc[id]||0)+1;});} else if(r.type==='sandbagger'&&r.data&&r.data.mode==='match'){(r.data.winners||[]).forEach(function(id){bc[id]=(bc[id]||0)+1;});} });
   (botData||[]).forEach(function(b){ if(b.status==='bekreftet')botc[b.player_id]=(botc[b.player_id]||0)+1; });
   (missionData||[]).forEach(function(m){ if(m.status==='ferdig'&&m.result==='klart')miss[m.player_id]=(miss[m.player_id]||0)+1; });
   (deedData||[]).forEach(function(d){ if(!deed[d.player_id])deed[d.player_id]={}; deed[d.player_id][d.type]=true; });
@@ -1147,7 +1203,7 @@ if(sb){ loadDoc(); sb.channel('doc-rt').on('postgres_changes',{event:'*',schema:
 /* ===== Prediksjoner ===== */
 var predListEl=document.getElementById('predList'), predData=[];
 function loadPred(){ if(!sb)return; sb.from('predictions').select('*').then(function(res){ if(res&&res.data){predData=res.data; renderPred();} }); }
-function tripStarted(){ return (roundData||[]).some(function(r){return r.type==='prestasjon'||r.type==='bigcaddy';}); }
+function tripStarted(){ return (roundData||[]).some(function(r){return r.type==='prestasjon'||r.type==='bigcaddy'||r.type==='sandbagger';}); }
 function renderPred(){ if(!predListEl)return; var locked=tripStarted(); var rows=predData.slice().sort(function(a,b){return new Date(b.created_at)-new Date(a.created_at);});
   var banner = locked? '<div class="potnote">🔒 Prediksjonene er låst – turen har startet</div>' : '<div class="msub" style="text-align:center;margin-bottom:10px">Tipp før første runde spilles! 🔮</div>';
   predListEl.innerHTML = banner + (rows.length? rows.map(function(p){
