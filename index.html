@@ -172,12 +172,12 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
 .sheet-card{width:100%;max-width:460px;background:linear-gradient(180deg,var(--card1),var(--bg));border-top:1px solid var(--gold);border-radius:18px 18px 0 0;padding:20px 18px calc(24px + env(safe-area-inset-bottom));max-height:86vh;overflow-y:auto}
 .sheet-title{font-family:'Playfair Display',serif;font-weight:800;font-size:20px;color:var(--cream);text-align:center;margin-bottom:4px}
 .sheet-lab{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
-.sheet-who{display:flex;gap:10px;justify-content:space-between}
-.sheet-who .w{flex:1;text-align:center;cursor:pointer;opacity:.45;transition:opacity .2s}
-.sheet-who .w.sel{opacity:1}
-.sheet-who img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:2px solid var(--gold)}
+.sheet-who{display:flex;gap:8px;justify-content:center}
+.sheet-who .w{flex:1;max-width:96px;text-align:center;cursor:pointer;padding:8px 4px;border-radius:12px;border:1px solid rgba(212,175,55,.2);background:rgba(212,175,55,.04);opacity:.6;transition:all .2s}
+.sheet-who .w.sel{opacity:1;border-color:var(--gold);background:rgba(212,175,55,.14)}
+.sheet-who img{width:56px;height:56px;object-fit:cover;border-radius:50%;border:2px solid var(--gold);display:block;margin:0 auto}
 .sheet-who .w.sel img{box-shadow:0 0 16px rgba(212,175,55,.6)}
-.sheet-who span{display:block;font-size:11px;margin-top:4px;color:var(--cream)}
+.sheet-who span{display:block;font-size:11px;margin-top:5px;color:var(--cream);font-weight:600}
 .cat-h{font-family:'Playfair Display',serif;font-style:italic;color:var(--gold2);font-size:14px;margin:12px 0 6px}
 .fine{display:flex;justify-content:space-between;align-items:center;padding:11px 12px;border-radius:9px;background:rgba(212,175,55,.05);border:1px solid rgba(212,175,55,.15);margin-bottom:6px;cursor:pointer}
 .fine:active{background:rgba(212,175,55,.15)}
@@ -290,7 +290,7 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
 <div id="botSheet" class="sheet hide">
   <div class="sheet-card">
     <div class="sheet-title">Gi en bot</div>
-    <div class="sheet-lab">Hvem?</div>
+    <div class="sheet-lab">Hvem får boten?</div>
     <div class="sheet-who" id="botWho"></div>
     <div class="sheet-lab">Hvilken bot?</div>
     <div class="sheet-fines" id="botFines"></div>
