@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Bogey's & Slice – Hub</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#07110c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bogey's & Slice">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;0,900;1,600&family=Inter:wght@400;500;600;700&display=swap');
 :root{
@@ -238,9 +244,25 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
 .rsum{font-size:14px;color:var(--cream);margin-top:6px}
 
 /* SEREMONI */
-.cerhero{text-align:center;padding:20px;font-size:46px;border-radius:14px;background:linear-gradient(160deg,rgba(212,175,55,.16),rgba(7,17,12,.3));border:1px solid rgba(212,175,55,.35);margin-bottom:14px}
+.cerhero{position:relative;overflow:hidden;text-align:center;padding:22px 20px 20px;border-radius:14px;background:radial-gradient(120% 80% at 50% 0%,rgba(212,175,55,.22),rgba(7,17,12,.35));border:1px solid rgba(212,175,55,.4);margin-bottom:14px}
+.troph{position:relative;width:118px;height:150px;margin:0 auto 2px}
+.trophsvg{width:100%;height:100%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));animation:trbob 3.6s ease-in-out infinite;transform-origin:50% 60%}
+@keyframes trbob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1deg)}}
+.trophsvg .shine{opacity:.0;animation:trshine 4.2s ease-in-out infinite}
+@keyframes trshine{0%,70%,100%{opacity:0;transform:translateX(-30px)}82%{opacity:.75;transform:translateX(30px)}}
+.spark{position:absolute;color:#fff6cf;font-size:13px;opacity:0;text-shadow:0 0 6px rgba(247,228,163,.9);animation:trspk 2.6s ease-in-out infinite}
+.spark.s1{top:10px;left:14px;animation-delay:.2s}
+.spark.s2{top:26px;right:12px;animation-delay:1.1s;font-size:11px}
+.spark.s3{bottom:40px;left:8px;animation-delay:1.8s;font-size:10px}
+.spark.s4{top:4px;right:34px;animation-delay:.7s;font-size:9px}
+@keyframes trspk{0%,100%{opacity:0;transform:scale(.4) rotate(0)}45%{opacity:1;transform:scale(1) rotate(25deg)}}
 .ch-t{font-family:'Playfair Display',serif;font-weight:900;font-size:22px;color:var(--gold2);margin-top:4px}
 .ch-s{font-size:12px;color:var(--muted)}
+.cerlead{margin-top:12px;display:inline-flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:30px;background:linear-gradient(180deg,rgba(212,175,55,.2),rgba(212,175,55,.05));border:1px solid rgba(212,175,55,.4)}
+.cerlead img{width:38px;height:38px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);box-shadow:0 0 10px rgba(212,175,55,.5)}
+.cerlead .cl-t{font-size:10px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+.cerlead .cl-n{font-family:'Playfair Display',serif;font-weight:800;font-size:15px;color:var(--gold2);line-height:1.1}
+.cerlead.empty{color:var(--muted);font-size:12px;font-style:italic;padding:9px 16px}
 .award{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;margin-bottom:8px;border:1px solid rgba(212,175,55,.2);background:rgba(255,255,255,.03)}
 .aw-ic{font-size:24px;width:32px;text-align:center}
 .aw-mid{flex:1}
@@ -427,7 +449,34 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
   <section class="screen" id="screen-seremoni">
     <div class="hdr"><div class="brand"><div class="b1">Bogey's &amp; Slice</div><div class="b2">Seremoni</div></div></div>
     <div class="pad">
-      <div class="cerhero">🏆<div class="ch-t">Avslutnings-seremoni</div><div class="ch-s">Oppdateres live gjennom turen</div></div>
+      <div class="cerhero">
+        <div class="troph">
+          <svg class="trophsvg" viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="ggold" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#f9ecb8"/><stop offset=".45" stop-color="#d4af37"/><stop offset="1" stop-color="#8f7220"/>
+              </linearGradient>
+              <linearGradient id="gshine" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+              </linearGradient>
+              <clipPath id="cupclip"><path d="M30 32 H90 V46 C90 72 74 88 60 88 C46 88 30 72 30 46 Z"/></clipPath>
+            </defs>
+            <path d="M28 40 C9 40 9 73 35 73" fill="none" stroke="url(#ggold)" stroke-width="6"/>
+            <path d="M92 40 C111 40 111 73 85 73" fill="none" stroke="url(#ggold)" stroke-width="6"/>
+            <rect x="25" y="25" width="70" height="10" rx="5" fill="url(#ggold)"/>
+            <path d="M30 32 H90 V46 C90 72 74 88 60 88 C46 88 30 72 30 46 Z" fill="url(#ggold)"/>
+            <g clip-path="url(#cupclip)"><rect class="shine" x="22" y="24" width="18" height="70" fill="url(#gshine)" transform="skewX(-18)"/></g>
+            <text x="60" y="66" text-anchor="middle" font-size="27" fill="#7a5f16">★</text>
+            <rect x="55" y="88" width="10" height="20" fill="url(#ggold)"/>
+            <rect x="40" y="108" width="40" height="8" rx="3" fill="url(#ggold)"/>
+            <rect x="32" y="116" width="56" height="13" rx="4" fill="url(#ggold)"/>
+          </svg>
+          <span class="spark s1">✦</span><span class="spark s2">✦</span><span class="spark s3">✦</span><span class="spark s4">✦</span>
+        </div>
+        <div class="ch-t">Avslutnings-seremoni</div>
+        <div class="ch-s">Oppdateres live gjennom turen</div>
+        <div id="cerLeader"></div>
+      </div>
       <div id="awardList"></div>
     </div>
   </section>
@@ -446,8 +495,22 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
       <button class="merbtn" data-go="reiseplan">🗺️<span>Reiseplan</span></button>
       <button class="merbtn" data-go="baneinfo">⛳<span>Baneinfo</span></button>
       <button class="merbtn" data-go="seremoni">🏆<span>Seremoni</span></button>
+      <button class="merbtn" id="merVarsler">🔔<span>Varsler</span></button>
     </div></div>
   </section>
+
+  <!-- VARSEL-SHEET -->
+  <div class="sheet hide" id="varSheet">
+    <div class="sheet-card">
+      <div class="sheet-title">🔔 Varsler</div>
+      <div class="msub" style="margin:4px 0 12px;line-height:1.5">Få påminnelser på mobilen: <b>morgenoppdatering</b> og <b>«husk å logge runden»</b> om kvelden. Legg appen til på hjemskjermen for at varslene skal funke best.</div>
+      <div id="varState" class="potnote" style="margin-top:0"></div>
+      <button id="varEnable" class="bigbtn" style="margin-top:4px">🔔 Skru på varsler</button>
+      <button id="varTest" class="bigbtn" style="margin-top:8px;background:transparent;border:1px solid rgba(212,175,55,.3)">Send testvarsel</button>
+      <div class="msub" style="margin-top:12px;font-size:11px;line-height:1.5">På iPhone: åpne i Safari → Del → «Legg til på Hjem-skjerm», åpne den derfra, og skru på varsler der. På Android/Chrome: «Legg til på startskjerm».</div>
+      <button id="varCancel" class="sheet-cancel">Lukk</button>
+    </div>
+  </div>
 
   <!-- ACHIEVEMENTS -->
   <section class="screen" id="screen-achievements">
@@ -985,6 +1048,8 @@ function renderSeremoni(){
   (missionData||[]).forEach(function(m){ if(m.status==='ferdig'&&m.result==='klart')missMap[m.player_id]=(missMap[m.player_id]||0)+1; });
   function top(map,lowest){ var best=null; players.forEach(function(p){var v=map[p.id]||0; if(best===null||(lowest?v<best.v:v>best.v))best={id:p.id,v:v};}); return best; }
   var maxXp=top(xpMap,false);
+  var cl=document.getElementById('cerLeader');
+  if(cl){ if(maxXp&&maxXp.v>0){ var lp=players.find(function(x){return x.id===maxXp.id;}); cl.className='cerlead'; cl.innerHTML='<img src="'+lp.img+'" style="object-position:'+lp.op+'" alt=""><div style="text-align:left"><div class="cl-t">Leder nå</div><div class="cl-n">'+esc(lp.name)+'</div></div><div style="font-family:\'Playfair Display\',serif;font-weight:800;color:var(--cream);font-size:13px">'+Math.floor(maxXp.v)+' XP</div>'; } else { cl.className='cerlead empty'; cl.textContent='Ingen leder enda – alt å spille for 🏌️'; } }
   var awards=[
    {ic:'👑',t:'Turmesteren',s:'Mest total XP',m:xpMap,u:'XP',always:true},
    {ic:'🏌️',t:'Golfmesteren',s:'Best Stableford totalt',m:sfMap,u:'p'},
@@ -1009,7 +1074,7 @@ function renderSeremoni(){
 }
 
 /* ===== Mer-meny + Basecamp-stats + roast ===== */
-document.querySelectorAll('.merbtn').forEach(function(b){b.addEventListener('click',function(){showScreen(b.dataset.go);});});
+document.querySelectorAll('.merbtn').forEach(function(b){b.addEventListener('click',function(){ if(b.dataset.go) showScreen(b.dataset.go); });});
 (function(){var tl=document.getElementById('tileLogg'); if(tl)tl.addEventListener('click',function(){var o=document.getElementById('ovSheet'); if(o)o.classList.remove('hide');});})();
 function renderBasecampStats(){
   var d=Math.max(0,Math.ceil((new Date('2027-10-06T00:00:00')-new Date())/86400000));
@@ -1142,6 +1207,42 @@ if(pInput) pInput.addEventListener('change',function(e){
 });
 if(photoGrid) photoGrid.addEventListener('click',function(e){ var del=e.target.closest('.phdel'); if(!del)return; var id=del.dataset.del, path=del.dataset.path; sb.from('photos').delete().eq('id',id).then(function(){},function(){}); if(path) sb.storage.from('bilder').remove([path]).then(function(){},function(){}); });
 if(sb){ loadPhotos(); sb.channel('photos-rt').on('postgres_changes',{event:'*',schema:'public',table:'photos'},function(){loadPhotos();}).subscribe(); }
+
+/* ===== PWA + Varsler ===== */
+var swReg=null;
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').then(function(r){swReg=r;},function(){}); }
+(function(){
+  var sheet=document.getElementById('varSheet'), openB=document.getElementById('merVarsler'),
+      cancel=document.getElementById('varCancel'), enable=document.getElementById('varEnable'),
+      test=document.getElementById('varTest'), stateEl=document.getElementById('varState');
+  if(!openB||!sheet) return;
+  function supported(){ return ('Notification' in window); }
+  function refresh(){
+    if(!supported()){ stateEl.textContent='Nettleseren støtter ikke varsler. Legg appen til på hjemskjermen og prøv derfra.'; enable.style.display='none'; test.style.display='none'; return; }
+    var p=Notification.permission;
+    if(p==='granted'){ stateEl.textContent='✅ Varsler er på'; enable.textContent='Varsler er på'; enable.disabled=true; enable.style.opacity='.6'; test.style.display=''; }
+    else if(p==='denied'){ stateEl.textContent='⛔ Varsler er blokkert – skru på igjen i nettleser-/telefoninnstillinger'; enable.style.display='none'; test.style.display='none'; }
+    else { stateEl.textContent='Varsler er ikke slått på enda'; enable.disabled=false; enable.style.opacity='1'; enable.style.display=''; enable.textContent='🔔 Skru på varsler'; test.style.display='none'; }
+  }
+  function fire(title,body){
+    var opts={body:body,icon:'icon-192.png',badge:'icon-192.png',tag:'bs',renotify:true};
+    if(swReg&&swReg.showNotification){ swReg.showNotification(title,opts).catch(function(){}); }
+    else { try{ new Notification(title,opts); }catch(e){} }
+  }
+  openB.addEventListener('click',function(){ refresh(); sheet.classList.remove('hide'); });
+  cancel.addEventListener('click',function(){ sheet.classList.add('hide'); });
+  enable.addEventListener('click',function(){ if(!supported())return; Notification.requestPermission().then(function(){ refresh(); if(Notification.permission==='granted') fire("Bogey's & Slice ⛳","Varsler er på! Vi minner deg på morgenoppdatering og runde-logging."); }); });
+  test.addEventListener('click',function(){ fire("Bogey's & Slice ⛳","Testvarsel! Sånn ser en påminnelse ut."); });
+  function dayKey(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+  function checkReminders(){
+    if(!supported()||Notification.permission!=='granted')return;
+    var now=new Date(), h=now.getHours(), k=dayKey();
+    if(h>=7 && h<11 && localStorage.getItem('bs_morn')!==k){ localStorage.setItem('bs_morn',k); fire('God morgen, Bogey! ☕','Noter gårsdagens oppgjør og gjør deg klar for dagens runde.'); }
+    if(h>=19 && h<23 && localStorage.getItem('bs_eve')!==k){ localStorage.setItem('bs_eve',k); fire('Kvelds-sjekk 🌙','Husk å logge runden, bøtene og det hemmelige oppdraget før dagen er over.'); }
+  }
+  checkReminders();
+  setInterval(checkReminders, 5*60*1000);
+})();
 
 renderBasecampStats(); renderRoast();
 </script>
