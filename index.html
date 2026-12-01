@@ -339,7 +339,7 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
       <div class="mini"><div class="m-ic">🏌️</div><div class="m-v" id="tileDays">–</div><div class="m-l">dager å øve</div></div>
       <div class="mini"><div class="m-ic">🔥</div><div class="m-v" id="tileForm">–</div><div class="m-l">din form</div></div>
       <div class="mini"><div class="m-ic">👑</div><div class="m-v" id="tileLead">–</div><div class="m-l">i tet</div></div>
-      <div class="mini" id="tileLogg" style="cursor:pointer"><div class="m-ic">⛳</div><div class="m-v">Logg</div><div class="m-l">øvingsrunde</div></div>
+      <div class="mini" id="tileLogg" style="cursor:pointer"><div class="m-ic">🏋️</div><div class="m-v">Logg økt</div><div class="m-l">før turen</div></div>
     </div>
     <div class="sec-h"><div class="t">Gjengen</div><div class="s">4 mann</div></div>
     <div class="crew" id="crew"></div>
@@ -369,9 +369,8 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
   <section class="screen" id="screen-runder">
     <div class="hdr"><div class="brand"><div class="b1">Bogey's &amp; Slice</div><div class="b2">Runder &amp; score</div></div></div>
     <div class="pad">
-      <button id="nyRunde" class="bigbtn">＋ Ny runde (på tur)</button>
-      <button id="nyOv" class="bigbtn2">＋ Øvingsøkt (før tur)</button>
-      <div class="sec-h"><div class="t">Logg</div><div class="s">hele turen</div></div>
+      <button id="nyRunde" class="bigbtn">＋ Ny runde</button>
+      <div class="sec-h"><div class="t">Rundene</div><div class="s">hele turen</div></div>
       <div id="roundList"></div>
     </div>
   </section>
@@ -929,7 +928,7 @@ if(sb){ loadRounds(); sb.channel('rounds-rt').on('postgres_changes',{event:'*',s
 
 /* ===== Øvingsøkt (før tur) ===== */
 var ovSheet=document.getElementById('ovSheet');
-document.getElementById('nyOv').addEventListener('click',function(){ if(!ME)return; ovSheet.classList.remove('hide'); });
+var nyOvBtn=document.getElementById('nyOv'); if(nyOvBtn)nyOvBtn.addEventListener('click',function(){ if(!ME)return; ovSheet.classList.remove('hide'); });
 document.getElementById('ovCancel').addEventListener('click',function(){ ovSheet.classList.add('hide'); });
 document.querySelector('.ovopts').addEventListener('click',function(e){ var b=e.target.closest('.ovbtn'); if(!b||!ME||!sb)return; var kind=b.dataset.kind, xp=parseInt(b.dataset.xp,10)||0; sb.from('rounds').insert({type:'ovelse',rdate:new Date().toISOString().slice(0,10),data:{kind:kind,by:ME},created_by:ME}).then(function(){},function(){}); applyXp(ME,xp); ovSheet.classList.add('hide'); });
 
@@ -971,10 +970,11 @@ function renderSeremoni(){
 
 /* ===== Mer-meny + Basecamp-stats + roast ===== */
 document.querySelectorAll('.merbtn').forEach(function(b){b.addEventListener('click',function(){showScreen(b.dataset.go);});});
-(function(){var tl=document.getElementById('tileLogg'); if(tl)tl.addEventListener('click',function(){showScreen('runder');});})();
+(function(){var tl=document.getElementById('tileLogg'); if(tl)tl.addEventListener('click',function(){var o=document.getElementById('ovSheet'); if(o)o.classList.remove('hide');});})();
 function renderBasecampStats(){
   var d=Math.max(0,Math.ceil((new Date('2027-10-06T00:00:00')-new Date())/86400000));
   var td=document.getElementById('tileDays'); if(td)td.textContent=d;
+  var tlx=document.getElementById('tileLogg'); if(tlx)tlx.style.display=d>0?'':'none';
   var me=players.find(function(x){return x.id===ME;});
   var tf=document.getElementById('tileForm'); if(tf)tf.textContent= me? ('Lvl '+levelFromXp(Number(me.xp)||0)) : '–';
   var lead=players.slice().sort(function(a,b){return Number(b.xp)-Number(a.xp);})[0];
