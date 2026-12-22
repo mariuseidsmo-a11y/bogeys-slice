@@ -523,6 +523,7 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
       <button class="merbtn" data-go="baneinfo">⛳<span>Baneinfo</span></button>
       <button class="merbtn" data-go="seremoni">🏆<span>Seremoni</span></button>
       <button class="merbtn" id="merVarsler">🔔<span>Varsler</span></button>
+      <button class="merbtn" id="merInstall">📲<span>Installer app</span></button>
     </div></div>
   </section>
 
@@ -1302,26 +1303,36 @@ if('serviceWorker' in navigator){
   if(navigator.serviceWorker.controller){ navigator.serviceWorker.addEventListener('controllerchange',function(){ if(swReloaded)return; swReloaded=true; location.reload(); }); }
   document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible' && swReg){ try{ swReg.update(); }catch(e){} } });
 }
-/* Foreslå installasjon automatisk ved besøk */
+/* Installasjonsvalg – alltid tilgjengelig, uansett om Chrome fyrer av sin egen prompt */
 (function(){
-  var bar=document.getElementById('installBar'); if(!bar)return;
+  var bar=document.getElementById('installBar');
   var goBtn=document.getElementById('ibGo'), xBtn=document.getElementById('ibX');
+  var merBtn=document.getElementById('merInstall');
   var deferred=null;
   function standalone(){ return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true; }
   function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream; }
+  function isAndroid(){ return /android/i.test(navigator.userAgent); }
   function dismissed(){ try{ return sessionStorage.getItem('bs_hideinstall')==='1'; }catch(e){ return false; } }
-  function hide(){ bar.classList.add('hide'); }
-  function show(){ if(standalone()||dismissed())return; bar.classList.remove('hide'); }
-  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferred=e; show(); });
-  window.addEventListener('appinstalled',function(){ deferred=null; hide(); if(typeof showInfoToast==='function')showInfoToast('Appen er installert ✅','Åpne den fra hjemskjermen'); });
-  goBtn.addEventListener('click',function(){
-    if(deferred){ deferred.prompt(); deferred.userChoice.then(function(c){ if(c&&c.outcome==='accepted')hide(); deferred=null; }); }
-    else if(isIOS()){ alert('Slik legger du den til på iPhone:\n\n1. Trykk Del-knappen nederst i Safari\n2. Velg «Legg til på Hjem-skjerm»\n3. Åpne appen derfra'); }
-    else { hide(); }
-  });
-  xBtn.addEventListener('click',function(){ try{ sessionStorage.setItem('bs_hideinstall','1'); }catch(e){} hide(); });
-  // iOS har ingen install-hendelse – vis banner med veiledning i stedet
-  if(isIOS() && !standalone()){ var s=bar.querySelector('.ib-s'); if(s)s.textContent='Trykk Del → «Legg til på Hjem-skjerm»'; setTimeout(show,900); }
+  function hideBar(){ if(bar)bar.classList.add('hide'); }
+  function showBar(){ if(!bar||standalone()||dismissed())return; bar.classList.remove('hide'); }
+  function instructions(){
+    if(isIOS()) return 'Slik legger du den til på iPhone:\n\n1. Trykk Del-knappen nederst i Safari\n2. Velg «Legg til på Hjem-skjerm»\n3. Åpne appen derfra';
+    if(isAndroid()) return 'Slik installerer du på Android:\n\n1. Trykk på menyen (tre prikker) øverst i Chrome\n2. Velg «Installer app» / «Legg til på startskjerm»';
+    return 'Åpne nettlesermenyen og velg «Installer app» / «Legg til på startskjerm».';
+  }
+  function openInstall(){
+    if(deferred){ deferred.prompt(); deferred.userChoice.then(function(c){ if(c&&c.outcome==='accepted')hideBar(); deferred=null; }); }
+    else { alert(instructions()); }
+  }
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferred=e; showBar(); });
+  window.addEventListener('appinstalled',function(){ deferred=null; hideBar(); if(merBtn)merBtn.style.display='none'; if(typeof showInfoToast==='function')showInfoToast('Appen er installert ✅','Åpne den fra hjemskjermen'); });
+  if(goBtn)goBtn.addEventListener('click',openInstall);
+  if(merBtn)merBtn.addEventListener('click',function(){ if(standalone()){ if(typeof showInfoToast==='function')showInfoToast('Allerede installert ✅','Du kjører appen fra hjemskjermen'); return; } openInstall(); });
+  if(xBtn)xBtn.addEventListener('click',function(){ try{ sessionStorage.setItem('bs_hideinstall','1'); }catch(e){} hideBar(); });
+  if(merBtn && standalone()) merBtn.style.display='none';
+  if(isIOS() && !standalone()){ var s=bar&&bar.querySelector('.ib-s'); if(s)s.textContent='Trykk Del → «Legg til på Hjem-skjerm»'; }
+  // Vis banneret ved besøk selv om Chrome ikke har fyrt av sin egen prompt (f.eks. hos de som har hatt appen før)
+  if(!standalone()) setTimeout(showBar, 800);
 })();
 (function(){
   var sheet=document.getElementById('varSheet'), openB=document.getElementById('merVarsler'),
