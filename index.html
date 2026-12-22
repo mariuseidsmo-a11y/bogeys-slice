@@ -297,6 +297,15 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
 @keyframes xptoastin{0%{opacity:0;transform:translateX(-50%) translateY(-18px) scale(.8)}12%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}85%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}100%{opacity:0;transform:translateX(-50%) translateY(-14px) scale(.95)}}
 .tapped{box-shadow:0 0 0 2px var(--gold),0 0 16px rgba(212,175,55,.55)!important;border-color:var(--gold)!important;animation:tappop .45s ease}
 @keyframes tappop{0%{transform:scale(1)}35%{transform:scale(1.05)}100%{transform:scale(1)}}
+#installBar{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:70;display:flex;align-items:center;gap:11px;padding:11px 12px;border-radius:16px;background:linear-gradient(180deg,var(--card1),#0b1a12);border:1px solid var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.55);animation:ibin .45s ease}
+#installBar.hide{display:none}
+#installBar img{width:42px;height:42px;border-radius:10px;flex-shrink:0}
+#installBar .ib-txt{flex:1;min-width:0}
+#installBar .ib-t{font-family:'Playfair Display',serif;font-weight:800;font-size:14px;color:var(--gold2);line-height:1.15}
+#installBar .ib-s{font-size:11px;color:var(--muted);line-height:1.25;margin-top:1px}
+#installBar .ib-go{flex-shrink:0;padding:9px 15px;border-radius:12px;border:0;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1206;font-weight:800;font-size:13px;cursor:pointer}
+#installBar .ib-x{flex-shrink:0;background:transparent;border:0;color:var(--muted);font-size:15px;cursor:pointer;padding:4px}
+@keyframes ibin{0%{opacity:0;transform:translateY(20px)}100%{opacity:1;transform:translateY(0)}}
 .mergrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .merbtn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px 6px;border-radius:12px;border:1px solid rgba(212,175,55,.25);background:rgba(212,175,55,.05);color:var(--cream);font-size:22px;cursor:pointer}
 .merbtn span{font-size:11px;font-weight:600}
@@ -628,6 +637,12 @@ body::before{content:""; position:fixed; inset:0; pointer-events:none; z-index:2
 </div>
 
 <div id="xptoast"></div>
+<div id="installBar" class="hide">
+  <img src="icon-192.png" alt="">
+  <div class="ib-txt"><div class="ib-t">Legg til på hjemskjermen</div><div class="ib-s">Åpnes som en ekte app – raskere, med varsler</div></div>
+  <button id="ibGo" class="ib-go">Installer</button>
+  <button id="ibX" class="ib-x" aria-label="Lukk">✕</button>
+</div>
 <div class="banner" id="banner"><div><div class="lu">LEVEL UP</div><div class="lvn" id="bannerlv"></div></div></div>
 
 <div class="tabbar" id="tabbar">
@@ -1274,6 +1289,27 @@ if(sb){ loadPhotos(); sb.channel('photos-rt').on('postgres_changes',{event:'*',s
 /* ===== PWA + Varsler ===== */
 var swReg=null;
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').then(function(r){swReg=r;},function(){}); }
+/* Foreslå installasjon automatisk ved besøk */
+(function(){
+  var bar=document.getElementById('installBar'); if(!bar)return;
+  var goBtn=document.getElementById('ibGo'), xBtn=document.getElementById('ibX');
+  var deferred=null;
+  function standalone(){ return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true; }
+  function isIOS(){ return /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream; }
+  function dismissed(){ try{ return sessionStorage.getItem('bs_hideinstall')==='1'; }catch(e){ return false; } }
+  function hide(){ bar.classList.add('hide'); }
+  function show(){ if(standalone()||dismissed())return; bar.classList.remove('hide'); }
+  window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); deferred=e; show(); });
+  window.addEventListener('appinstalled',function(){ deferred=null; hide(); if(typeof showInfoToast==='function')showInfoToast('Appen er installert ✅','Åpne den fra hjemskjermen'); });
+  goBtn.addEventListener('click',function(){
+    if(deferred){ deferred.prompt(); deferred.userChoice.then(function(c){ if(c&&c.outcome==='accepted')hide(); deferred=null; }); }
+    else if(isIOS()){ alert('Slik legger du den til på iPhone:\n\n1. Trykk Del-knappen nederst i Safari\n2. Velg «Legg til på Hjem-skjerm»\n3. Åpne appen derfra'); }
+    else { hide(); }
+  });
+  xBtn.addEventListener('click',function(){ try{ sessionStorage.setItem('bs_hideinstall','1'); }catch(e){} hide(); });
+  // iOS har ingen install-hendelse – vis banner med veiledning i stedet
+  if(isIOS() && !standalone()){ var s=bar.querySelector('.ib-s'); if(s)s.textContent='Trykk Del → «Legg til på Hjem-skjerm»'; setTimeout(show,900); }
+})();
 (function(){
   var sheet=document.getElementById('varSheet'), openB=document.getElementById('merVarsler'),
       cancel=document.getElementById('varCancel'), enable=document.getElementById('varEnable'),
