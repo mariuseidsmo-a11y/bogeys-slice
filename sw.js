@@ -1,6 +1,6 @@
-/* Bogey's & Slice service worker — app-shell cache + notifications */
-var CACHE='bs-v1';
-var SHELL=['./','./index.html','./icon-192.png','./icon-512.png','./manifest.webmanifest'];
+/* Bogey's & Slice service worker — alltid fersk HTML, auto-oppdatering */
+var CACHE='bs-v2';
+var SHELL=['./icon-192.png','./icon-512.png','./manifest.webmanifest'];
 
 self.addEventListener('install',function(e){
   self.skipWaiting();
@@ -13,14 +13,19 @@ self.addEventListener('activate',function(e){
   }).then(function(){ return self.clients.claim(); }));
 });
 
+self.addEventListener('message',function(e){ if(e.data&&e.data.type==='SKIP_WAITING') self.skipWaiting(); });
+
 self.addEventListener('fetch',function(e){
   var req=e.request;
   if(req.method!=='GET') return;
   var url=new URL(req.url);
-  // Only handle our own origin app-shell; let Supabase/CDN go straight to network.
   if(url.origin!==self.location.origin) return;
+  // Navigasjon (selve siden): alltid nett først, så endringer kommer uten reinstall. Cache kun som offline-fallback.
   if(req.mode==='navigate'){
-    e.respondWith(fetch(req).catch(function(){ return caches.match('./index.html'); }));
+    e.respondWith(
+      fetch(req).then(function(res){ var cp=res.clone(); caches.open(CACHE).then(function(c){ c.put('./index.html',cp); }); return res; })
+                .catch(function(){ return caches.match('./index.html'); })
+    );
     return;
   }
   e.respondWith(caches.match(req).then(function(hit){ return hit || fetch(req); }));
